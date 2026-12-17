@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abbey of Saint Claude</title>
+<style>
+:root{--bg:#d9c08c;--card:#f5e6bf;--ink:#2f1b14;--bark:#8b4513;--line:#c9a96b;--moss:#4f6b2f;--gold:#b8860b;--bad:#8b0000;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c130d;--card:#2c1f16;--ink:#f1e0b8;--bark:#d9a066;--line:#5a4129;--moss:#9cc16a;--gold:#e2b94a;--bad:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#1c130d;--card:#2c1f16;--ink:#f1e0b8;--bark:#d9a066;--line:#5a4129;--moss:#9cc16a;--gold:#e2b94a;--bad:#ff8a7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.5;padding:14px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:1.7rem;font-weight:normal;letter-spacing:.01em}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.date{color:var(--bark);font-style:italic}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.res b{font-weight:normal;font-variant-numeric:tabular-nums}
+.map{position:relative;width:100%;aspect-ratio:1536/1024;overflow:hidden;border:3px solid var(--bark);border-radius:8px;background:#5d7f35;container-type:inline-size}
+.map img{position:absolute;display:block;pointer-events:none;user-select:none}
+.map img.bg{inset:0;width:100%;height:100%}
+.tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;transition:background .8s}
+.s0{background:rgba(120,200,90,.10)}.s1{background:rgba(255,205,90,.22)}.s2{background:rgba(235,120,40,.36)}.s3{background:rgba(160,195,255,.48)}
+svg.hot{position:absolute;inset:0;width:100%;height:100%}
+svg.hot g{cursor:pointer;outline:none}
+svg.hot polygon{fill:rgba(255,248,220,0);stroke:rgba(255,248,220,0);stroke-width:3;stroke-dasharray:10 7;transition:fill .15s,stroke .15s}
+svg.hot g.empty polygon{stroke:rgba(255,248,220,.75)}
+svg.hot g:hover polygon,svg.hot g:focus-visible polygon,svg.hot g.sel polygon{fill:rgba(255,248,220,.22);stroke:#fff8dc;stroke-width:4}
+svg.hot rect{fill:transparent;pointer-events:none}
+svg.hot g.built rect{pointer-events:all}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(47,27,20,.86);color:#f5e6bf;border-radius:999px;padding:.2em .8em;font-size:clamp(9px,1.45cqw,15px);white-space:nowrap;pointer-events:none;transition:opacity .15s}
+.tag.hide{opacity:0}
+.tag.hide.on{opacity:1}
+.panel{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-height:112px}
+.panel h2{font-size:1.2rem;font-weight:normal;margin-bottom:2px}
+.panel p{max-width:62ch;margin:4px 0 10px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;max-width:360px;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--moss);width:0;transition:width .25s}
+.btn{font:inherit;background:var(--bark);color:#f5e6bf;border:0;border-radius:6px;padding:.5em 1em;cursor:pointer}
+:root[data-theme="dark"] .btn{color:#1c130d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#1c130d}}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{color:var(--bad);font-size:.9rem;margin-left:8px}
+.ctrl{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.9rem;color:var(--bark)}
+.ctrl select,.ctrl button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.3em .7em}
+.log{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.9rem;min-height:3em}
+.log .bad{color:var(--bad)}
+.end{position:fixed;inset:0;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.end[hidden]{display:none}
+.end>div{background:var(--card);border:3px solid var(--bark);border-radius:10px;padding:22px 26px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;text-align:center}
+.end h2{font-weight:normal;margin-bottom:8px}.end p{margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr minmax(80px,140px) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.row .bar{margin:0}.small{font-size:.85rem;color:var(--bark)}.small.bad{color:var(--bad)}
+.stepper,.mk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mk{margin-top:6px}
+.stepper button,.mk button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.2em .7em;cursor:pointer}
+.stepper button:disabled,.mk button:disabled{opacity:.45;cursor:not-allowed}
+.stepper button:focus-visible,.mk button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:520px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;order:3}}
+.topr{display:flex;align-items:baseline;gap:12px}
+.topr button,.pausebar button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.25em .8em;cursor:pointer}
+.topr button:focus-visible,.pausebar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pausebar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;background:var(--card);border:2px solid var(--gold);border-radius:8px;padding:8px 14px}
+.pausebar[hidden]{display:none}
+.map.paused::after{content:"";position:absolute;inset:0;background:rgba(20,10,5,.22);pointer-events:none}
+.tut-hl{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px;box-shadow:0 0 0 7px rgba(184,134,11,.28)}
+svg.hot g.tut-hl polygon{stroke:#ffd34d;stroke-width:7;fill:rgba(255,235,150,.25)}
+body.tut{padding-bottom:300px}
+.coach{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));z-index:15;background:var(--card);border:3px solid var(--bark);border-radius:10px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.coach[hidden]{display:none}
+.coach h3{font-weight:normal;font-size:1.1rem;margin:0 0 2px}.coach p{margin:4px 0 8px;font-size:.95rem}
+.coach .btns{display:flex;gap:8px;flex-wrap:wrap}
+.coach button:not(.btn),.end .alt{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bark);border-radius:6px;padding:.4em .9em;cursor:pointer}
+.coach button:disabled{opacity:.45;cursor:not-allowed}
+.coach button:focus-visible,.end .alt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.end button{margin:4px}
+.decide .opt{display:block;width:calc(100% - 8px);text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--bark);border-radius:8px;padding:.6em .9em;cursor:pointer}
+.decide .opt:disabled{opacity:.6;cursor:not-allowed}.decide .opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.decide .opt .small{display:block;margin-top:2px}.decide .hist{font-style:italic}
+.endart{display:flex;align-items:center;justify-content:center;margin:0 auto 12px;aspect-ratio:3/2;max-height:27vh;border:2px solid var(--bark);border-radius:8px;overflow:hidden;background:var(--line)}
+.endart img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.endart img[hidden],.endart .icon[hidden]{display:none}
+.endart .icon{font-size:clamp(3rem,14vw,5rem);line-height:1}
+.lesson{font-style:italic;color:var(--bark)}
+.endstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin:0 0 10px;text-align:left}
+.endstats>div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.88rem}
+.endstats b{display:block;font-size:.75rem;font-weight:normal;color:var(--bark)}
+.endgoals{text-align:left;margin-bottom:12px}
+.endgoals h3{font-weight:normal;font-size:1rem;margin-bottom:2px}
+.ledger{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.15em .8em;font-size:.88rem}
+.chip.bad{color:var(--bad);border-color:var(--bad)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.monk{position:absolute;width:1.3%;aspect-ratio:10/15;background:var(--monk) center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 .12em 0 rgba(0,0,0,.28))}
+.monk.work{animation:bob .8s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(-7%)}}
+.map.paused .monk,.map.still .monk{animation-play-state:paused}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.1em .6em;font-size:clamp(9px,1.3cqw,14px);white-space:nowrap;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.monk.work{animation:none}}
+.fx{position:absolute;width:0;height:0;pointer-events:none;display:none}
+.fx.on{display:block}
+.fx i{position:absolute;left:-.8cqw;top:-.8cqw;width:1.6cqw;height:1.6cqw;background:#f4efe6;box-shadow:inset -.3cqw -.3cqw 0 #c9c0b4,0 0 0 .15cqw rgba(90,80,70,.35);opacity:0;animation:puff 4.4s steps(11) infinite}
+@keyframes puff{0%{transform:translate(0,0) scale(.45);opacity:0}10%{opacity:.95}100%{transform:translate(3cqw,-7cqw) scale(1.8);opacity:0}}
+.glow{position:absolute;width:5cqw;height:5cqw;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;display:none;background:radial-gradient(circle,rgba(255,226,140,.95) 0,rgba(255,170,50,.55) 30%,rgba(255,150,40,0) 68%);opacity:.5}
+.glow.on{display:block}
+.glow.busy{opacity:.95;animation:flick 1.3s steps(1) infinite}
+@keyframes flick{0%{opacity:.95}18%{opacity:.7}34%{opacity:1}52%{opacity:.78}71%{opacity:.98}86%{opacity:.66}}
+.map.paused .fx i,.map.still .fx i,.map.paused .glow,.map.still .glow{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.fx{display:none!important}.fx i{animation:none!important}.monk.work{animation:none!important}.glow.busy{animation:none;opacity:.9}}
+.sfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><h1>Abbey of Saint Claude</h1><div class="topr"><span class="date" id="date"></span><button id="pause" title="Pause or resume (P)" aria-keyshortcuts="P">Pause</button></div></div>
+ <div class="hud" id="hud"></div>
+ <div class="ledger" id="ledger" aria-label="Abbey notes"></div>
+ <div class="pausebar" id="paused" hidden role="status"><span id="paused-text"></span><button id="paused-resume">Resume</button></div>
+ <div class="map" id="map"><img class="bg" src="images/map.webp" alt="The abbey and its six plots of land"><div class="tint" id="tint"></div></div>
+ <div class="panel" id="panel"></div>
+ <div class="log" id="log" aria-live="polite"></div>
+ <div class="panel" id="cloister"></div>
+ <div class="ctrl"><button id="newgame">New abbey</button><span id="save-note"></span>
+  <label>Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+  <span id="dev" hidden>Testing aids: <button id="gold">Add 500 gold</button><button id="food">Add 50 food</button><button id="dev-decide">Test a decision</button></span></div>
+</div>
+<div class="end" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title"><div><h2 id="start-title">Abbey of Saint Claude</h2><p id="start-text"></p><p id="save-info" hidden></p><button class="btn" id="continue" hidden>Continue your abbey</button> <button class="btn" id="begin">Begin the first day</button> <button class="alt" id="tutorial">Learn how to play</button></div></div>
+<div class="end" id="end" hidden role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-text"><div><div class="endart" id="end-art" aria-hidden="true"><img id="end-img" alt="" hidden><span class="icon" id="end-icon"></span></div><h2 id="end-title"></h2><p id="end-text"></p><p class="lesson" id="end-lesson"></p><div class="endstats" id="end-stats"></div><div class="endgoals" id="end-goals"></div><button class="btn" id="keep" hidden>Keep playing</button> <button class="btn" id="restart">Begin again</button></div></div>
+<div class="end decide" id="decide" hidden role="dialog" aria-modal="true" aria-labelledby="decide-title" aria-describedby="decide-text"><div><h2 id="decide-title"></h2><p id="decide-text"></p><p class="small hist" id="decide-hist"></p><div id="decide-opts"></div></div></div>
+<div class="coach" id="coach" hidden role="region" aria-label="Tutorial"><div class="small" id="coach-step"></div><h3 id="coach-title"></h3><p id="coach-text"></p><p class="small" id="coach-wait" aria-live="polite"></p><div class="btns"><button id="coach-back">Back</button><button class="btn" id="coach-next">Next</button><button id="coach-skip">Skip tutorial</button></div></div>
+<script>
+/* ===== Map contract: the game keeps window.AbbeyMap.state up to date and calls render(); the map only reads it.
+   state.plots[name] = { status:'empty'|'building'|'built', level:1, buildProgress:0..1 }
+   Set AbbeyMap.onPlotAction = (plotName, 'build'|'upgrade') => {...} to hand actions to the game rules. ===== */
+const IMG={"brewery":"images/brewery.webp","scriptorium":"images/scriptorium.webp","farm":"images/farm.webp","guesthouse":"images/guesthouse.webp","infirmary":"images/infirmary.webp","dormitory":"images/dormitory.webp","site":"images/site.webp"};
+const L={"polys":{"scriptorium":[[310,138],[497,202],[525,217],[433,274],[343,323],[157,281],[84,244],[95,231],[250,163]],"brewery":[[179,584],[25,549],[29,489],[50,459],[120,401],[160,399],[342,411],[360,434],[340,582]],"farm":[[195,831],[47,744],[54,733],[149,663],[384,664],[420,685],[522,750],[522,766],[318,868],[261,868]],"guesthouse":[[1386,277],[1281,326],[1182,323],[1135,298],[1007,218],[1033,203],[1187,138],[1262,154],[1406,217],[1445,238],[1410,264]],"infirmary":[[1211,399],[1422,405],[1503,481],[1509,549],[1495,561],[1354,585],[1179,583],[1170,580],[1158,547],[1167,423]],"dormitory":[[1251,869],[1189,868],[1004,767],[1002,754],[1093,699],[1152,667],[1379,666],[1467,733],[1475,747],[1442,767]]},"rect":{"brewery":[75,369,310,551],"scriptorium":[143,130,433,314],"farm":[45,546,525,850],"guesthouse":[1071,21,1361,295],"infirmary":[1175,319,1475,548],"dormitory":[1042,618,1422,822]}};
+const SITE={ax:.493,ay:.72,ratio:526/700};
+/* Plot names, blurbs, site coordinates and outlines are map-owned. Prices belong to mechanics: AbbeyMap.cost(plot, action). */
+const PLOTS={
+ brewery:{name:'Brewery',site:[192,495,270],blurb:'Brews ale from hops and food, for trade and for pilgrims.'},
+ scriptorium:{name:'Scriptorium',site:[320,228,300],blurb:'Monks copy and study manuscripts here, building knowledge.'},
+ farm:{name:'Farm',site:[285,765,340],blurb:'Fields and a barn. Plant seeds and bring in the harvest.'},
+ guesthouse:{name:'Guesthouse',site:[1225,235,300],blurb:'A lodge where pilgrims rest, bringing gold and faith.'},
+ infirmary:{name:'Infirmary',site:[1335,495,270],blurb:'Herb garden and sickroom. Keeps the community healthy.'},
+ dormitory:{name:'Dormitory',site:[1235,772,340],blurb:'Beds for more monks. Room to grow the community.'}};
+const SEASONS=['Spring','Summer','Autumn','Winter'];
+const RES=[['gold','💰'],['food','🌾'],['ale','🍺'],['knowledge','📚'],['faith','⛪'],['monks','👥'],['seeds','🌱'],['hops','🌿']];
+const W=1536,H=1024,$=id=>document.getElementById(id);
+const state={gold:300,food:50,ale:20,knowledge:10,faith:25,monks:8,seeds:10,hops:5,season:0,day:1,plots:{}};
+Object.keys(PLOTS).forEach(k=>state.plots[k]={status:'empty',level:1,buildProgress:0});
+const AbbeyMap=window.AbbeyMap={state,render:()=>render(),onPlotAction:null};
+let selected=null;const el={};
+const map=$('map'),NS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','hot');
+const pct=(v,t)=>(v/t*100).toFixed(3)+'%';
+for(const k in PLOTS){
+ const g=PLOTS[k],r=L.rect[k],[cx,cy,sw]=g.site,e=el[k]={};
+ const mk=(src,x,y,w)=>{const i=document.createElement('img');i.src=src;i.alt='';i.style.cssText=`left:${pct(x,W)};top:${pct(y,H)};width:${pct(w,W)};display:none`;map.appendChild(i);return i};
+ e.bld=mk(IMG[k],r[0],r[1],r[2]-r[0]);
+ e.site=mk(IMG.site,cx-SITE.ax*sw,cy-SITE.ay*sw*SITE.ratio,sw);
+ const gr=document.createElementNS(NS,'g');gr.setAttribute('tabindex','0');gr.setAttribute('role','button');
+ const pg=document.createElementNS(NS,'polygon');pg.setAttribute('points',L.polys[k].map(p=>p.join(',')).join(' '));
+ const rc=document.createElementNS(NS,'rect');rc.setAttribute('x',r[0]);rc.setAttribute('y',r[1]);rc.setAttribute('width',r[2]-r[0]);rc.setAttribute('height',r[3]-r[1]);
+ gr.append(pg,rc);svg.appendChild(gr);e.g=gr;
+ gr.onclick=()=>select(k);const on=v=>()=>{if(selected!==k||v)e.tag.classList.toggle('on',v)};gr.onmouseenter=gr.onfocus=on(true);gr.onmouseleave=gr.onblur=on(false);gr.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(k)}};
+ const pts=L.polys[k],mx=pts.reduce((s,p)=>s+p[0],0)/pts.length,my=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+ const t=document.createElement('div');t.className='tag';t.style.left=pct(mx,W);t.style.top=pct(my,H);map.appendChild(t);e.tag=t;
+}
+map.appendChild(svg);
+/* ----- Brothers at work (graphics only). Reads state.monksAssigned and state.activities at draw time; keeps no game timers.
+   Figures stand at STATIONS (map pixels, feet position). They move only while that activity is active; stalled brothers stand still with a note bubble. ----- */
+const MONK={rows:["..oooooo..",".osssssso.",".ohssssho.",".ohssssho.",".osssssso.","..oooooo..",".orrrrrro.","orrrrrrrro","osrrccrrso",".orrrrrro.",".orrrrrro.",".odrrrrdo.",".odrrrrdo.",".oooooooo.","..oo..oo.."],
+ pal:{o:'#22140c',s:'#f8d6aa',h:'#342012',r:'#784e2c',d:'#54361e',c:'#f0e4be'}};
+(()=>{const c=document.createElement('canvas');c.width=10;c.height=15;const x=c.getContext('2d');
+ MONK.rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(MONK.pal[ch]){x.fillStyle=MONK.pal[ch];x.fillRect(i,y,1,1)}}));
+ map.style.setProperty('--monk','url('+c.toDataURL()+')')})();
+const STATIONS={"church":[[555,637],[603,645],[652,652]],"farm":[[260,800],[340,822],[420,792],[470,762],[330,762],[200,822]],"brewery":[[120,566],[165,574],[215,572],[262,562],[95,552]],"scriptorium":[[243,324],[298,322],[353,310],[408,296],[203,309]],"guesthouse":[[1120,302],[1170,310],[1225,302],[1275,292]],"infirmary":[[1195,535],[1245,546],[1290,546],[1220,562]],"dormitory":[[1110,836],[1170,840],[1230,836],[1290,830]]};
+const DUTY={church:'praying',farm:'farming',brewery:'brewing',scriptorium:'studying',guesthouse:'hosting',infirmary:'healing',dormitory:'recruiting'};
+const crowd={};
+function drawMonks(){
+ const S=AbbeyMap.state,as=S.monksAssigned||{},ac=S.activities||{};
+ for(const k in STATIONS){
+  const b=crowd[k]||(crowd[k]={els:[],bub:null}),pl=S.plots&&S.plots[k];
+  const n=(k==='church'||(pl&&pl.status==='built'))?Math.min(Math.floor(as[k]||0),STATIONS[k].length):0;
+  while(b.els.length<n){const[x,y]=STATIONS[k][b.els.length],d=document.createElement('div');d.className='monk';
+   d.style.cssText=`left:${pct(x-10,W)};top:${pct(y-30,H)};animation-delay:-${(b.els.length*.27).toFixed(2)}s`;map.appendChild(d);b.els.push(d)}
+  while(b.els.length>n)b.els.pop().remove();
+  const a=ac[DUTY[k]]||{};b.els.forEach(d=>d.classList.toggle('work',!!a.active));
+  if(n&&a.note){if(!b.bub){b.bub=document.createElement('div');b.bub.className='bubble';map.appendChild(b.bub)}
+   const[x,y]=STATIONS[k][0];b.bub.style.left=pct(x,W);b.bub.style.top=pct(y-34,H);b.bub.textContent=a.note}
+  else if(b.bub){b.bub.remove();b.bub=null}
+ }
+}
+// Mechanics sets AbbeyMap.onClock itself later, so hook in after everything has loaded (and chain, never replace).
+addEventListener('load',()=>{const c=AbbeyMap.clock||{},prev=AbbeyMap.onClock;map.classList.toggle('still',!!c.paused);
+ AbbeyMap.onClock=cl=>{map.classList.toggle('still',!!cl.paused);if(typeof prev==='function')prev(cl)}});
+/* ----- Chimney smoke and the scriptorium candle (graphics only). Chimney points are map pixels; smoke rises only while that
+   building is built AND its work cycle is active. The candle glows whenever the scriptorium stands, and flickers brightly while studying. ----- */
+const CHIMNEYS={brewery:[249,389,'brewing'],scriptorium:[376,149,'studying'],guesthouse:[1284,50,'hosting']};
+const CANDLE=[363,246];
+const fx={};
+for(const k in CHIMNEYS){const d=document.createElement('div');d.className='fx';d.style.left=pct(CHIMNEYS[k][0],W);d.style.top=pct(CHIMNEYS[k][1],H);
+ for(let i=0;i<4;i++){const p=document.createElement('i');p.style.animationDelay='-'+(i*1.1).toFixed(1)+'s';d.appendChild(p)}
+ map.appendChild(d);fx[k]=d}
+const glow=document.createElement('div');glow.className='glow';glow.style.left=pct(CANDLE[0],W);glow.style.top=pct(CANDLE[1],H);map.appendChild(glow);
+function drawFx(){
+ const S=AbbeyMap.state,ac=S.activities||{},pl=S.plots||{};
+ for(const k in CHIMNEYS){const built=pl[k]&&pl[k].status==='built',a=ac[CHIMNEYS[k][2]]||{};fx[k].classList.toggle('on',!!(built&&a.active))}
+ const sc=pl.scriptorium&&pl.scriptorium.status==='built';
+ glow.classList.toggle('on',!!sc);glow.classList.toggle('busy',!!(sc&&(ac.studying||{}).active));
+}
+/* ----- Seasonal ambience (graphics only): spring petals, summer fireflies, autumn leaves, winter snow.
+   Reads state.season at draw time. Drawn on a 384x256 canvas scaled up, so each particle is a chunky pixel like the map art.
+   Visual loop only: it freezes while AbbeyMap.clock.paused and draws nothing under prefers-reduced-motion. ----- */
+(()=>{
+ const CW=384,CH=256,cv=document.createElement('canvas');cv.width=CW;cv.height=CH;cv.className='sfx';cv.setAttribute('aria-hidden','true');map.appendChild(cv);
+ const cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
+ const N={0:55,1:30,2:60,3:130};
+ const COL={0:['#ffd9e6','#fff1f5','#f6b4cc'],2:['#c4521f','#d98a22','#a63a1c','#8c5a1e'],3:['#ffffff','#eef4ff','#dbe7fb']};
+ function make(kind,pre){
+  const p={kind,t:0,gone:0,ph:R()*6.28,x:R()*(CW+20)-10,y:pre?R()*CH:-4,w:1,h:1,vx:0,vy:0,sw:0,c:'#fff'};
+  if(kind===0){p.vy=7+R()*6;p.vx=4+R()*5;p.sw=6+R()*6;p.w=R()<.5?3:2;p.h=2;p.c=pick(COL[0])}
+  else if(kind===2){p.vy=9+R()*8;p.vx=5+R()*8;p.sw=10+R()*10;p.w=3;p.h=R()<.4?2:3;p.c=pick(COL[2])}
+  else if(kind===3){p.vy=14+R()*14;p.vx=2+R()*3;p.sw=5+R()*5;p.w=p.h=R()<.4?2:1;p.c=pick(COL[3])}
+  else{p.y=CH*(.2+.75*R());p.life=6+R()*5;p.t=pre?R()*p.life:0;p.vx=(R()-.5)*6;p.vy=(R()-.5)*4;p.sw=4+R()*5}
+  return p}
+ let parts=[],last=-1,prev=performance.now();
+ function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(reduce.matches){cx.clearRect(0,0,CW,CH);parts=[];last=-1;return}
+  const S=AbbeyMap.state||{},season=((+S.season)||0)%4,ck=AbbeyMap.clock;
+  if(ck&&ck.paused)return; // frozen while paused
+  if(season!==last){last=season;parts=parts.filter(p=>p.kind!==season||p.gone>0);for(let i=0;i<N[season];i++)parts.push(make(season,true))}
+  cx.clearRect(0,0,CW,CH);
+  parts=parts.filter(p=>{
+   p.t+=dt;if(p.kind!==season)p.gone+=dt/1.6;if(p.gone>=1)return false;
+   const fade=Math.min(1,p.t/1.5)*(1-p.gone);
+   if(p.kind===1){
+    if(p.t>=p.life){if(p.kind!==season)return false;Object.assign(p,make(1,false))}
+    p.x+=(p.vx+Math.cos(p.t*1.3+p.ph)*p.sw)*dt;p.y+=(p.vy+Math.sin(p.t*1.7+p.ph)*p.sw*.6)*dt;
+    const a=Math.sin(Math.PI*p.t/p.life)*(.6+.4*Math.sin(p.t*5+p.ph))*(1-p.gone);
+    cx.globalAlpha=a*.5;cx.fillStyle='#ffd23c';cx.fillRect(Math.round(p.x)-2,Math.round(p.y)-2,6,6);
+    cx.globalAlpha=a*.85;cx.fillStyle='#ffe57a';cx.fillRect(Math.round(p.x)-1,Math.round(p.y)-1,4,4);
+    cx.globalAlpha=a;cx.fillStyle='#fffff0';cx.fillRect(Math.round(p.x),Math.round(p.y),2,2);return true}
+   p.x+=(p.vx+Math.sin(p.t*1.6+p.ph)*p.sw)*dt;p.y+=p.vy*dt;
+   if(p.x>CW+10)p.x=-10;else if(p.x<-10)p.x=CW+10;
+   if(p.y>CH+4){if(p.kind!==season)return false;Object.assign(p,make(p.kind,false))}
+   cx.globalAlpha=fade;cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),Math.round(p.y),p.w,p.h);return true});
+  cx.globalAlpha=1}
+ requestAnimationFrame(frame)})();
+/* ----- Build sparkles and event effects (graphics only). Plays each lastBuild / lastEvent notice ONCE, by seq (contract 3.2 and 3.3).
+   The first notice already present when the map first reads is only remembered, never played; a null resets the memory.
+   Uses its own 384x256 canvas, runs only while something is showing, freezes while paused, and does nothing under reduced motion. ----- */
+const EFX={cv:document.createElement('canvas'),W:384,H:256,parts:[],scenes:[],running:false,prev:0,evSeq:-1,bdSeq:-1};
+EFX.cv.width=EFX.W;EFX.cv.height=EFX.H;EFX.cv.className='sfx';EFX.cv.setAttribute('aria-hidden','true');map.appendChild(EFX.cv);
+EFX.cx=EFX.cv.getContext('2d');EFX.reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const efR=Math.random,efPick=a=>a[Math.floor(efR()*a.length)];
+const efBox=k=>L.rect[k].map(v=>v/4);          // building rectangle in canvas units (map pixels / 4)
+const EF_GATE=[138,150,168,162];                // path in front of the abbey door
+function efSparks(box,n,cols,life,vy,spread){for(let i=0;i<n;i++)EFX.parts.push({k:'spark',x:box[0]+efR()*(box[2]-box[0]),y:box[1]+efR()*(box[3]-box[1]),vx:(efR()-.5)*spread,vy:-vy*(.5+efR()),t:-efR()*.9,life:life*(.7+efR()*.6),c:efPick(cols),ph:efR()*6})}
+function efCoins(n,vx,vy,g){for(let i=0;i<n;i++)EFX.parts.push({k:'coin',x:EF_GATE[0]+efR()*(EF_GATE[2]-EF_GATE[0]),y:EF_GATE[1]+efR()*6,vx:vx+(efR()-.5)*14,vy:vy*(.6+efR()*.8),g,t:-efR()*.6,life:1.7})}
+function efScene(sc){EFX.scenes.push(sc)}
+function efRain(){const d=[];for(let i=0;i<260;i++)d.push({x:efR()*(EFX.W+60),y:efR()*EFX.H,v:150+efR()*70});efScene({k:'rain',t:0,dur:6,d})}
+const EF_EVENTS={
+ storm:efRain,
+ thieves:()=>efScene({k:'flicker',t:0,dur:1.6}),
+ donation:()=>efCoins(14,0,-42,70),
+ tithe:()=>efCoins(12,34,-20,-4),
+ 'pilgrim-gift':()=>efSparks(EF_GATE,20,['#f3e3b0','#d9b35a','#ffffff'],1.6,10,12),
+ scholar:()=>efSparks(efBox('scriptorium'),22,['#bcd8ff','#ffffff','#e6f0ff'],1.8,12,10),
+ harvest:()=>efSparks(efBox('farm'),44,['#f2c230','#ffe58a','#ffd23c'],2.2,9,14),
+ 'fever-spared':()=>efSparks(efBox('infirmary'),22,['#c8f5c0','#ffffff','#e4ffe0'],1.9,11,10),
+ 'fever-recovered':()=>efSparks(efBox('infirmary'),14,['#e4ffe0','#ffffff'],2.4,7,8),
+ 'fever-death':()=>efScene({k:'dim',t:0,dur:3,a:.28})
+};
+function efEvent(e){if(!e||EFX.reduce.matches)return;const f=EF_EVENTS[e.id];if(f){f();efStart()}}
+function efBuild(b){if(!b||EFX.reduce.matches||!L.rect[b.plot])return;
+ efSparks(efBox(b.plot),b.kind==='upgraded'?34:48,b.kind==='upgraded'?['#ffffff','#bfe4ff','#ffe27a']:['#ffe27a','#fff6c8','#ffd23c','#ffffff'],1.9,15,16);efStart()}
+function efPoll(){ // called from render(): the fallback when a callback is missed
+ const S=AbbeyMap.state||{},e=S.lastEvent,b=S.lastBuild;
+ if(EFX.evSeq<0)EFX.evSeq=e?e.seq:0;else if(!e)EFX.evSeq=0;else if(e.seq>EFX.evSeq){EFX.evSeq=e.seq;efEvent(e)}
+ if(EFX.bdSeq<0)EFX.bdSeq=b?b.seq:0;else if(!b)EFX.bdSeq=0;else if(b.seq>EFX.bdSeq){EFX.bdSeq=b.seq;efBuild(b)}}
+function efStart(){if(!EFX.running&&!EFX.reduce.matches){EFX.running=true;EFX.prev=performance.now();requestAnimationFrame(efFrame)}}
+function efFrame(now){
+ const cx=EFX.cx,W=EFX.W,H=EFX.H;
+ if(EFX.reduce.matches){EFX.parts=[];EFX.scenes=[];EFX.running=false;cx.clearRect(0,0,W,H);return}
+ const dt=Math.min(.05,(now-EFX.prev)/1000);EFX.prev=now;
+ const ck=AbbeyMap.clock;if(ck&&ck.paused){requestAnimationFrame(efFrame);return}
+ cx.clearRect(0,0,W,H);
+ EFX.scenes=EFX.scenes.filter(s=>{s.t+=dt;if(s.t>=s.dur)return false;
+  if(s.k==='rain'){const env=Math.min(1,s.t/.8,(s.dur-s.t)/1.2);
+   cx.globalAlpha=.34*env;cx.fillStyle='#191e37';cx.fillRect(0,0,W,H);
+   if(s.t>1.4&&s.t<1.55){cx.globalAlpha=.3;cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}
+   cx.globalAlpha=.9*env;cx.fillStyle='#d2e2ff';
+   s.d.forEach(d=>{d.y+=d.v*dt;d.x-=d.v*.25*dt;if(d.y>H){d.y=-4;d.x=efR()*(W+60)}cx.fillRect(d.x|0,d.y|0,1,4);cx.fillRect((d.x|0)-1,(d.y|0)+4,1,2)})}
+  else if(s.k==='flicker'){cx.globalAlpha=.5*Math.max(0,Math.sin(s.t*16))*(1-s.t/s.dur);cx.fillStyle='#0a050f';cx.fillRect(0,0,W,H)}
+  else if(s.k==='dim'){cx.globalAlpha=s.a*Math.sin(Math.PI*s.t/s.dur);cx.fillStyle='#1e2332';cx.fillRect(0,0,W,H)}
+  return true});
+ EFX.parts=EFX.parts.filter(p=>{p.t+=dt;if(p.t>=p.life)return false;if(p.t<0)return true;
+  if(p.k==='spark'){p.x+=p.vx*dt;p.y+=p.vy*dt;cx.globalAlpha=Math.sin(Math.PI*p.t/p.life);cx.fillStyle=p.c;
+   const x=p.x|0,y=p.y|0;cx.fillRect(x,y,1,1);if((Math.floor(p.t*7+p.ph))%2){cx.fillRect(x-1,y,3,1);cx.fillRect(x,y-1,1,3)}}
+  else{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;cx.globalAlpha=Math.min(1,(p.life-p.t)/.5);
+   const w=(Math.floor(p.t*10)%3===0)?1:2;cx.fillStyle='#f2c230';cx.fillRect(p.x|0,p.y|0,w,2);cx.fillStyle='#fff0a0';cx.fillRect(p.x|0,p.y|0,1,1)}
+  return true});
+ cx.globalAlpha=1;
+ if(!EFX.parts.length&&!EFX.scenes.length){EFX.running=false;cx.clearRect(0,0,W,H);return}
+ requestAnimationFrame(efFrame)}
+// Mechanics clears onEvent when it starts, so hook in after load and chain (never replace).
+addEventListener('load',()=>{const pe=AbbeyMap.onEvent,pb=AbbeyMap.onBuild;
+ AbbeyMap.onEvent=e=>{if(e&&e.seq>Math.max(EFX.evSeq,0)){EFX.evSeq=e.seq;efEvent(e)}if(typeof pe==='function')pe(e)};
+ AbbeyMap.onBuild=b=>{if(b&&b.seq>Math.max(EFX.bdSeq,0)){EFX.bdSeq=b.seq;efBuild(b)}if(typeof pb==='function')pb(b)}});
+function select(k){selected=k;render()}
+const priceOf=(k,a)=>AbbeyMap.cost?AbbeyMap.cost(k,a):null; // gold needed now, or null when not possible
+function act(k,a){ // the map never charges gold: it only hands the click to the game rules
+ const cost=priceOf(k,a);
+ if(cost===null||state.gold<cost||!AbbeyMap.onPlotAction)return;
+ AbbeyMap.onPlotAction(k,a);render();
+}
+function render(){
+ $('hud').innerHTML=RES.map(([k,i])=>`<div class="res"><span>${i} ${k[0].toUpperCase()+k.slice(1)}</span><b>${Math.floor(state[k])}</b></div>`).join('');
+ $('date').textContent=SEASONS[state.season]+', day '+state.day+' · Year '+(state.year||1);
+ $('tint').className='tint s'+state.season;
+ drawMonks();drawFx();efPoll();
+ for(const k in PLOTS){
+  const p=state.plots[k],g=PLOTS[k],e=el[k];
+  e.bld.style.display=p.status==='built'?'block':'none';
+  e.site.style.display=p.status==='building'?'block':'none';
+  e.g.setAttribute('class',p.status+(selected===k?' sel':''));
+  e.g.setAttribute('aria-label',g.name+(p.status==='empty'?', empty plot':p.status==='building'?', under construction':', level '+p.level));
+  e.tag.textContent=p.status==='empty'?'Build '+g.name.toLowerCase():p.status==='building'?'Building… '+Math.round(p.buildProgress*100)+'%':g.name+' (level '+p.level+')';
+  e.tag.className='tag'+(p.status==='empty'?'':' hide')+(selected===k?' on':'');
+ }
+ const pn=$('panel');
+ if(!selected){pn.innerHTML='<h2>Choose a plot</h2><p>Select an empty plot to build on it, or a building to see what it does.</p>';return}
+ const k=selected,p=state.plots[k],g=PLOTS[k];let h=`<h2>${g.name}</h2><p>${g.blurb}</p>`;
+ if(p.status==='empty'){const price=priceOf(k,'build'),need=price-state.gold;
+  if(price!==null)h+=`<button class="btn" data-a="build" ${need>0?'disabled':''}>Build ${g.name.toLowerCase()} (${price} gold)</button>`+(need>0?`<span class="note">Needs ${need} more gold.</span>`:'')}
+ else if(p.status==='building')h+=`<div>Under construction</div><div class="bar"><i style="width:${p.buildProgress*100}%"></i></div>`;
+ else if(p.level>=(AbbeyMap.maxLevel||99))h+=`<div>Level ${p.level} (fully enlarged)</div>`;
+ else{const c=priceOf(k,'upgrade'),need=c-state.gold;
+  h+=`<div>Level ${p.level}</div><p></p><button class="btn" data-a="upgrade" ${need>0?'disabled':''}>Upgrade to level ${p.level+1} (${c} gold)</button>`+(need>0?`<span class="note">Needs ${need} more gold.</span>`:'')}
+ pn.innerHTML=h;
+}
+$('panel').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&selected)act(selected,b.dataset.a)};
+render();
+</script>
+<script>
+/* ===== MECHANICS, round 1: clock, building, upkeep, win and loss.
+   Owns the game state. The map above only reads AbbeyMap.state and is told to render(). ===== */
+(()=>{
+/* --- Tuning: change numbers here only --- */
+const CFG={DAY_MS:1500,SEASON_DAYS:20,BUILD_DAYS:6,MAX_LEVEL:3,
+ FOOD_PER_MONK_DAY:.25,WAGE_PER_MONK:2,UPKEEP_PER_LEVEL:2,
+ STARVE_DAYS_PER_LOSS:2,STARVE_GRACE:1,FEVER_DEATH:.75,GATE_GOLD:40,GATE_FOOD:5,GATE_COOLDOWN:10,MIN_MONKS:2,MAX_ARREARS:3,EARLY_GRACE:4,
+ FAITH_DECAY:.25,BASE_CELLS:8,CELLS_PER_LEVEL:4,NEW_MONK_GOLD:40,NEW_MONK_FOOD:5,
+ SAFE_YEARS:2, // no storms, thieves, tithes or deaths by fever in these first years, and hunger is slower to bite
+ GRANARY_SHARE:.3,GRANARY_PER_LEVEL:60, // a share of every harvest goes into the granary; it holds this much per farm level
+ FOOD_BUY_GOLD:25,FOOD_BUY_N:10, // food bought at the market (it goes to the larder, never the granary)
+ NOVICE_FAITH_FROM:40,NOVICE_FAITH_SPAN:100,NOVICE_MAX:.6, // each season a novice may come to the gate: chance = (faith - FROM) / SPAN, up to MAX
+ SPARE_FAITH_DIV:150,SPARE_MAX:.5, // unpaid expenses: chance a brother stays anyway = faith / DIV, up to MAX
+ LOW_FAITH:15, // below this, a brother may lose heart each season (certain at 0 faith)
+ PILGRIM_BASE:.9,PILGRIM_PER_FAITH:.3, // pilgrims' gifts are multiplied by BASE + PER_FAITH x (faith / 100)
+ EVENT_CHANCE:.12,EVENT_COOLDOWN:3,DECISION_COOL:6,FAITH_MAX:100,
+ REVIEW_FROM:3,REVIEW_LAST:10,GOALS_NEEDED:4};
+
+/* --- State: reuse the map's object so the contract holds --- */
+const S=AbbeyMap.state,NAMES=Object.keys(PLOTS);
+const fresh=()=>({gold:300,food:70,ale:20,knowledge:10,faith:25,monks:8,seeds:10,hops:5,
+ season:0,day:1,year:1,activities:mkActs(),monksAssigned:mkAssign(),granary:0,openedEarly:false,pending:null,starveDays:0,eventCool:12,gateCool:0,arrears:0,stats:{knowledge:0,pilgrims:0},losses:{hunger:0,fever:0,wages:0,faith:0},bishop:false,lastEvent:null,lastBuild:null,over:null});
+const emptyPlots=()=>NAMES.forEach(k=>S.plots[k]={status:'empty',level:1,buildProgress:0});
+
+/* --- Activities: one per obedience (code name: post). Brothers assigned to an obedience are locked there and work in cycles.
+   Inputs are paid when a cycle starts; output uses the brothers still assigned when it ends. --- */
+const FARM_SEASON=[1,1.2,1.5,.3]; // spring, summer, autumn, winter
+const ACT={
+ praying:{post:'church',label:'Prayer',days:3,cap:3,cost:()=>({}),out:m=>({faith:m*3})},
+ farming:{post:'farm',label:'Farming',days:5,cap:4,cost:m=>({seeds:m}),
+  out:(m,L)=>({food:Math.floor(m*(3+L)*FARM_SEASON[S.season]),seeds:Math.floor(m*.8)})},
+ brewing:{post:'brewery',label:'Brewing',days:6,cap:3,cost:m=>({hops:m,food:2*m}),out:(m,L)=>({ale:m*(3+L)})},
+ studying:{post:'scriptorium',label:'Copying manuscripts',days:4,cap:3,cost:m=>({gold:2*m}),out:(m,L)=>({knowledge:m*(2+L)})},
+ hosting:{post:'guesthouse',label:'Hosting pilgrims',days:8,cap:2,cost:m=>({food:3*m,ale:m,faith:3}),
+  out:(m,L)=>({gold:Math.round(m*(20+6*L)*faithGift())}),block:()=>S.faith<10?'Faith is too low for pilgrims':''},
+ healing:{post:'infirmary',label:'Tending the sick',days:5,cap:2,cost:m=>({food:m}),out:(m,L)=>({faith:m*(1+L)})},
+ recruiting:{post:'dormitory',label:'Training novices',days:10,cap:1,
+  cost:()=>({gold:CFG.NEW_MONK_GOLD,food:CFG.NEW_MONK_FOOD}),out:()=>({monks:1}),
+  block:()=>S.monks>=cells()?'No free cell for a novice':''}
+};
+const mkActs=()=>{const o={};for(const a in ACT)o[a]={active:false,progress:0,m:0,note:''};return o};
+const mkAssign=()=>{const o={};for(const a in ACT)o[ACT[a].post]=0;return o};
+const actOf=post=>Object.keys(ACT).find(a=>ACT[a].post===post);
+const lvl=post=>post==='church'?1:S.plots[post].level;
+const built=post=>post==='church'||S.plots[post].status==='built';
+const slots=post=>ACT[actOf(post)].cap+(post==='dormitory'?0:lvl(post)-1);
+const assigned=()=>Object.values(S.monksAssigned).reduce((a,b)=>a+b,0);
+const freeMonks=()=>S.monks-assigned();
+const cells=()=>CFG.BASE_CELLS+(S.plots.dormitory.status==='built'?CFG.CELLS_PER_LEVEL*S.plots.dormitory.level:0);
+const granaryCap=()=>S.plots.farm.status==='built'?CFG.GRANARY_PER_LEVEL*S.plots.farm.level:0; // the granary needs a farm
+const faithGift=()=>CFG.PILGRIM_BASE+CFG.PILGRIM_PER_FAITH*Math.min(100,S.faith)/100; // pilgrims give more to a holy house
+const novicePull=()=>Math.max(0,Math.min(CFG.NOVICE_MAX,(S.faith-CFG.NOVICE_FAITH_FROM)/CFG.NOVICE_FAITH_SPAN));
+const faithSpare=()=>Math.min(CFG.SPARE_MAX,S.faith/CFG.SPARE_FAITH_DIV);
+function clampAssign(){let over=assigned()-S.monks; // brothers who leave or die give up their obediences
+ while(over>0){const k=Object.keys(S.monksAssigned).sort((a,b)=>S.monksAssigned[b]-S.monksAssigned[a])[0]; // the busiest obedience gives up a brother first
+  if(S.monksAssigned[k]<1)break;S.monksAssigned[k]--;over--}}
+/* --- Events: now and then something happens. Good and bad alike. None depend on the abbey being poor, so there is no rescue. --- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function ev(id,text,bad){ // log the event AND publish it for the map (state.lastEvent, AbbeyMap.onEvent)
+ log(text,bad);S.lastEvent={seq:(S.lastEvent?S.lastEvent.seq:0)+1,id,text,bad:!!bad,year:S.year,season:S.season,day:S.day};
+ if(typeof AbbeyMap.onEvent==='function')try{AbbeyMap.onEvent(S.lastEvent)}catch(e){}}
+const safe=()=>S.year<=CFG.SAFE_YEARS; // the early years are kind
+const fav=()=>.5+Math.min(CFG.FAITH_MAX,S.faith)/100; // faith makes good fortune likelier (0.5 to 1.5)
+const EVENTS=[
+ {w:()=>1*fav(),run:()=>{const g=ri(15,30);S.gold+=g;ev('donation',`A nobleman gives ${g} gold for the abbey's prayers.`)}},
+ {w:()=>1*fav(),run:()=>{const f=ri(10,20);S.food+=f;ev('pilgrim-gift',`Pilgrims leave ${f} food at the gate.`)}},
+ {w:()=>1*fav(),run:()=>{const k=ri(6,10);S.knowledge+=k;ev('scholar',`A travelling scholar shares ${k} knowledge.`)}},
+ {w:()=>(S.season===1||S.season===2)&&S.monksAssigned.farm>0?1.5*fav():0,
+  run:()=>{const f=ri(10,18);S.food+=f;ev('harvest',`A blessed harvest brings ${f} extra food.`)}},
+ {w:()=>!safe()&&S.food>=10?2+(S.season===3?2:0)+(S.season===2?1:0):0,
+  run:()=>{const f=Math.min(Math.floor(S.food),ri(10,20));S.food-=f;ev('storm',`A storm ruins ${f} food in the barn.`,true)}},
+ {w:()=>!safe()&&S.gold>=20?3:0,run:()=>{const g=Math.min(Math.floor(S.gold),ri(12,30));S.gold-=g;ev('thieves',`Thieves steal ${g} gold in the night.`,true)}},
+ {w:()=>!safe()&&S.gold>=60?3:0,run:()=>{const g=Math.max(10,Math.min(60,Math.floor(S.gold*.1)));S.gold-=g;ev('tithe',`The bishop's steward collects ${g} gold in tithes.`,true)}},
+ {w:()=>S.monks>CFG.MIN_MONKS?(S.season===3?4:1):0,run:()=>{ // fever: a staffed infirmary can save the sick
+  const ward=S.plots.infirmary.status==='built'&&S.monksAssigned.infirmary>0;
+  if(ward&&Math.random()<.5+.15*S.plots.infirmary.level)ev('fever-spared',`Fever in the dormitory. The infirmarian's herbs bring every brother through.`);
+  else if(!safe()&&Math.random()<CFG.FEVER_DEATH){loseMonk('fever');ev('fever-death','Fever takes a brother from the abbey.',true)}
+  else ev('fever-recovered',safe()?'A brother lies sick for days, then recovers. An infirmary would help if fever comes again.':'A brother lies sick for days, then slowly recovers.')}},
+ // Events that ask the abbot to decide (see DEC below). The clock waits until he chooses.
+ {w:()=>tut.on||S.pending?0:(S.plots.infirmary.status==='built'?1.2:.4),run:()=>openDecision('sick')},
+ {w:()=>tut.on||S.pending?0:(S.food>=25?.8:0),run:()=>openDecision('alms')},
+ {w:()=>tut.on||S.pending?0:(S.gold>=60?.6:0),run:()=>openDecision('relic')}
+];
+/* --- Decisions: some visitors ask for the abbot's word. state.pending = null or {id}. The clock waits while it is set.
+   Each option has a label, an optional note, can() (returns why it is not possible, or ''), and go() (does it). --- */
+const staffed=()=>S.plots.infirmary.status==='built'&&S.monksAssigned.infirmary>0;
+const larderSafe=n=>S.food-n>=S.monks*CFG.FOOD_PER_MONK_DAY*6; // at least six days of food must remain
+const purseSafe=n=>S.gold-n>=Math.min(upkeep(),60); // and enough gold for the next expenses (up to 60)
+const gain=n=>{S.faith=Math.max(0,Math.min(CFG.FAITH_MAX,S.faith+n))};
+const DEC={
+ sick:{title:'A sick pilgrim at the gate',
+  text:'A pilgrim has collapsed at the gate, burning with fever. The porter waits for your word.',
+  hist:'The Rule of Saint Benedict says the sick are to be cared for as if they were Christ himself.',
+  opts:[
+   {label:'Nurse him in the infirmary (4 food)',
+    can:()=>S.plots.infirmary.status!=='built'?'Needs an infirmary':S.food<4?'Needs 4 food':'',
+    note:()=>staffed()?'A brother serves in the infirmary, so his chances are good.':'No brother serves in the infirmary, so his chances are only fair.',
+    go:()=>{S.food-=4;const st=staffed(),lv=S.plots.infirmary.level;
+     if(!safe()&&Math.random()>=Math.min(.97,(st?.9:.7)+.03*(lv-1))){gain(-2);log("The pilgrim dies despite the brothers' care. They bury him in the cloister garth and pray for his soul.",true);return}
+     gain(6);
+     if(Math.random()<(st?.4:.25)){const g=ri(90,160);S.gold+=g;ev('donation',`The pilgrim recovers. He is a merchant of some standing, and leaves ${g} gold in thanks.`)}
+     else log('The pilgrim recovers and goes on his way, praising the brothers. Word of their kindness spreads, and faith rises.')}},
+   {label:'Give him bread and send him on (3 food)',note:()=>'A small kindness.',can:()=>S.food<3?'Needs 3 food':'',
+    go:()=>{S.food-=3;gain(1);log('You give him bread and a blessing, and he walks on toward the next abbey.')}},
+   {label:'Turn him away',note:()=>'The brothers will be troubled.',go:()=>{gain(-4);log('The brothers watch him go with heavy hearts. Faith falls.',true)}}]},
+ alms:{title:'The poor at the gate',
+  text:'A crowd of hungry villagers has gathered at the gate and asks for bread.',
+  hist:'The Rule of Saint Benedict asks the brothers to show special care to the poor and to pilgrims.',
+  opts:[
+   {label:'Give them bread (15 food)',note:()=>'Faith rises, and a young man may stay.',can:()=>S.food<15?'Needs 15 food':!larderSafe(15)?'Would leave too little food for the brothers':'',
+    go:()=>{S.food-=15;gain(6);
+     if(S.monks<cells()&&Math.random()<.25){S.monks++;log('The villagers bless the abbey, and one young man stays to ask for the habit.')}
+     else log('The villagers bless the abbey as they leave. Faith rises.')}},
+   {label:'Give them a little (5 food)',note:()=>'Faith rises a little.',can:()=>S.food<5?'Needs 5 food':'',
+    go:()=>{S.food-=5;gain(1);log('The villagers take the bread and thank you.')}},
+   {label:'Send them away',note:()=>'The brothers will be troubled.',go:()=>{gain(-4);log('The villagers drift away from the gate. The brothers are troubled. Faith falls.',true)}}]},
+ relic:{title:'A seller of relics',
+  text:'A travelling merchant offers the brothers a bone of a saint in a small reliquary, for 60 gold. He swears it is genuine. A true relic would draw pilgrims and lift the brothers\' hearts.',
+  hist:'False relics were common in the Middle Ages, and abbeys had to take care over what they bought.',
+  opts:[
+   {label:'Buy the relic (60 gold)',note:()=>'It may be false.',can:()=>S.gold<60?'Needs 60 gold':!purseSafe(60)?'Would leave too little gold for the expenses':'',
+    go:()=>{S.gold-=60;
+     if(Math.random()<.65){gain(15);log('The relic is placed in the abbey church. Pilgrims will hear of it, and faith rises.')}
+     else{gain(-2);log('A visiting scholar judges the relic to be the bone of a goat. The gold is gone and the brothers are embarrassed.',true)}}},
+   {label:'Have the scriptorium check his papers (10 knowledge)',note:()=>'You will know the truth before you pay.',
+    can:()=>S.plots.scriptorium.status!=='built'?'Needs a scriptorium':S.knowledge<10?'Needs 10 knowledge':S.gold<60?'Needs 60 gold to buy it if it is true':!purseSafe(60)?'Would leave too little gold for the expenses':'',
+    go:()=>{S.knowledge-=10;
+     if(Math.random()<.65){S.gold-=60;gain(15);log('The scribes find his letters in good order. You buy the relic and place it in the church, and faith rises.')}
+     else{gain(2);log('The scribes find the papers forged, and the merchant slips away. The brothers are proud of their care.')}}},
+   {label:'Send him away',note:()=>'Nothing gained, nothing lost.',go:()=>log('You decline politely, and the merchant goes on his way.')}]}
+};
+function openDecision(id){S.pending={id};showDecision();setPaused(true,'decision');save()} // saved at once, so a decision survives a reload
+function showDecision(){const d=S.pending&&DEC[S.pending.id];if(!d){$$('decide').hidden=true;return}
+ $$('decide-title').textContent=d.title;$$('decide-text').textContent=d.text;$$('decide-hist').textContent=d.hist||'';
+ const box=$$('decide-opts');box.innerHTML='';
+ d.opts.forEach((o,i)=>{const why=o.can?o.can():'',b=document.createElement('button');b.className='opt';b.dataset.i=i;b.disabled=!!why;
+  b.innerHTML=`${esc(o.label)}<span class="small${why?' bad':''}">${esc(why||(o.note?o.note():''))}</span>`;box.appendChild(b)});
+ $$('decide').hidden=false;const f=box.querySelector('button:not([disabled])');if(f)f.focus()}
+function rollEvent(){
+ if(S.eventCool>0){S.eventCool--;return}
+ if(Math.random()>=CFG.EVENT_CHANCE)return;
+ const ws=EVENTS.map(e=>Math.max(0,e.w())),tot=ws.reduce((a,b)=>a+b,0);if(!tot)return;
+ let r=Math.random()*tot,i=0;while(r>=ws[i]){r-=ws[i];i++}
+ EVENTS[i].run();S.eventCool=CFG.EVENT_COOLDOWN}
+function runActivities(){
+ for(const name in ACT){const d=ACT[name],a=S.activities[name],m=S.monksAssigned[d.post];
+  if(!built(d.post)||m<1){a.active=false;a.progress=0;a.m=0;a.note='';continue}
+  const L=lvl(d.post);
+  if(!a.active){
+   const c=d.cost(m,L),short=Object.keys(c).find(k=>S[k]<c[k]);
+   const why=(d.block&&d.block())||(short?'Needs more '+short:'');
+   if(why){a.note=why;a.progress=0;continue}
+   for(const k in c)S[k]-=c[k];
+   a.active=true;a.progress=0;a.m=m;a.note=''}
+  a.progress+=1/d.days;
+  if(a.progress>=.999){const o=d.out(Math.min(a.m,m),L);
+   if(name==='farming'&&o.food&&S.season!==3){const put=Math.min(Math.max(0,granaryCap()-S.granary),Math.floor(o.food*CFG.GRANARY_SHARE));o.food-=put;S.granary+=put} // winter harvests go straight to the larder
+   for(const k in o)S[k]+=o[k];
+   if(o.knowledge)S.stats.knowledge+=o.knowledge;if(name==='hosting')S.stats.pilgrims++;
+   if(o.monks)log('A novice takes his vows and joins the brothers.');
+   if(name==='hosting')log(`Pilgrims leave ${o.gold} gold in thanks.`);
+   a.active=false;a.progress=0;a.m=0}}
+}
+
+
+/* --- Chronicle (log) --- */
+const logEl=document.getElementById('log'),logs=[];
+const renderLog=()=>{logEl.innerHTML=logs.map(l=>`<div${l.bad?' class="bad"':''}>${l.t}</div>`).join('')};
+function log(t,bad){logs.unshift({t,bad});logs.length=Math.min(logs.length,8);renderLog()}
+
+/* --- The Cardinal's regard: accomplishments reviewed each spring. Earn enough of them and you are chosen as bishop. --- */
+const builtCount=()=>NAMES.filter(k=>S.plots[k].status==='built').length;
+const enlarged=()=>NAMES.filter(k=>S.plots[k].status==='built'&&S.plots[k].level>=2).length;
+const GOALS=[
+ {label:'Twelve brothers in the cloister',now:()=>`${S.monks}/12`,ok:()=>S.monks>=12},
+ {label:'All six buildings raised, three of them enlarged',now:()=>`${builtCount()}/6 built, ${enlarged()}/3 enlarged`,ok:()=>builtCount()===6&&enlarged()>=3},
+ {label:'Learning: 150 knowledge copied in all',now:()=>`${Math.floor(S.stats.knowledge)}/150`,ok:()=>S.stats.knowledge>=150},
+ {label:'Hospitality: 20 pilgrim parties hosted',now:()=>`${S.stats.pilgrims}/20`,ok:()=>S.stats.pilgrims>=20},
+ {label:'Standing: 60 faith and 200 gold in hand',now:()=>`${Math.floor(S.faith)} faith, ${Math.floor(S.gold)} gold`,ok:()=>S.faith>=60&&S.gold>=200}];
+const goalsMet=()=>GOALS.filter(g=>g.ok()).length;
+function loseMonk(cause){S.monks--;S.losses[cause]=(S.losses[cause]||0)+1;clampAssign()} // every lost brother is counted by cause, for the end screen
+function bishopReview(){if(S.bishop)return;const n=goalsMet();
+ if(n>=CFG.GOALS_NEEDED){S.bishop=true;return finish('won','Called to the bishop\'s seat',`The Cardinal's advisor found ${n} of ${GOALS.length} accomplishments in your abbey, and the chapter has chosen you to serve as bishop. Deo gratias.`,'won');}
+ if(S.year>=CFG.REVIEW_LAST)return finish('lost','Passed over','The chapter has chosen another abbot for the bishop\'s seat. Your abbey endures, but it was not enough.','passed');
+ log(`The Cardinal's advisor notes ${n} of ${GOALS.length} accomplishments. He will return next spring.`)}
+const goalsHtml=()=>`<div id="goals"><h2 style="margin-top:12px">The Cardinal's regard</h2>${S.bishop?`<p>You have been called to the bishop's seat. The abbey carries on under your care.</p>`:`<p>The Cardinal's advisor reviews the abbey each spring from year ${CFG.REVIEW_FROM}. Earn ${CFG.GOALS_NEEDED} of these ${GOALS.length} accomplishments and you will be chosen as bishop. By year ${CFG.REVIEW_LAST} the chapter decides.</p>`}`+
+ GOALS.map(g=>`<div class="small">${g.ok()?'✓':'○'} ${g.label} (${g.now()})</div>`).join('')+'</div>';
+
+/* --- Rules --- */
+const levels=()=>NAMES.reduce((n,k)=>n+(S.plots[k].status==='built'?S.plots[k].level:0),0);
+const upkeep=()=>S.monks*CFG.WAGE_PER_MONK+levels()*CFG.UPKEEP_PER_LEVEL;
+
+function seasonStart(){ // the abbey's expenses, paid at the start of each season
+ const due=upkeep();S.openedEarly=false;
+ if(S.gold>=due){S.gold-=due;S.arrears=0;log(`Expenses paid: ${due} gold.`)}
+ else{ // no debt, no discount: unpaid expenses cost you a brother, unless faith holds him
+  S.gold=0;S.arrears++;
+  if(S.arrears===1)log(`The treasury cannot pay the ${due} gold of expenses. The bursar warns that brothers will leave if it happens again.`,true); // first miss is only a warning
+  else if(Math.random()<faithSpare())log(`The treasury cannot pay the ${due} gold of expenses, but the brothers trust their abbot and bear it. No one leaves.`,true);
+  else{loseMonk('wages');S.faith=Math.max(0,S.faith-5);log(`The treasury cannot pay the ${due} gold of expenses. A brother leaves in anger.`,true)}
+  if(S.arrears>=CFG.MAX_ARREARS)finish('lost','Bankrupt',`The abbey could not meet its expenses for ${CFG.MAX_ARREARS} seasons running, and the creditors have taken the keys.`,'bankrupt');
+ }
+}
+function faithTides(){ // each season, the abbey's standing either draws a novice to the gate or sends a brother away
+ if(S.faith<CFG.LOW_FAITH){if(Math.random()<(CFG.LOW_FAITH-S.faith)/CFG.LOW_FAITH){loseMonk('faith');log('With so little faith in the house, a brother loses heart and departs.',true)}}
+ else if(S.monks<cells()&&S.food>=CFG.GATE_FOOD&&Math.random()<novicePull()){S.monks++;log("Moved by the abbey's holiness, a young man asks to join the brothers.")}
+}
+
+function dayTick(){
+ if(S.over)return;
+ for(const k of NAMES){const p=S.plots[k];
+  if(p.status==='building'){p.buildProgress=Math.min(1,p.buildProgress+1/CFG.BUILD_DAYS);
+   if(p.buildProgress>=1){p.status='built';log(`The ${PLOTS[k].name.toLowerCase()} is finished. Deo gratias!`);announceBuild(k,'built',p.level)}}}
+ runActivities();
+ S.faith=Math.min(CFG.FAITH_MAX,Math.max(0,S.faith-CFG.FAITH_DECAY));
+  if(S.season===3&&S.granary>0){const rel=S.granary/(CFG.SEASON_DAYS-S.day+1);S.granary-=rel;S.food+=rel; // in winter the granary is opened, a little each day
+  if(S.day===1)log('The granary is opened for the winter. Its stores feed the brothers, a little each day.')}
+ S.food-=S.monks*CFG.FOOD_PER_MONK_DAY; // the brothers eat
+ if(S.food<0&&S.granary>0){const d=Math.min(S.granary,-S.food);S.granary-=d;S.food+=d; // the larder is empty: open the granary early
+  if(!S.openedEarly){S.openedEarly=true;log('The larder is empty, so the granary is opened early to feed the brothers.',true)}}
+ if(S.food<0){S.food=0;S.starveDays++;
+  const gr=S.year<=CFG.SAFE_YEARS?CFG.EARLY_GRACE:CFG.STARVE_GRACE; // the first years are gentler
+  if(S.starveDays>gr&&(S.starveDays-gr)%CFG.STARVE_DAYS_PER_LOSS===0){loseMonk('hunger');log('Hunger takes a brother from the abbey.',true)}}
+ else{S.starveDays=0;if(S.food<S.monks*CFG.FOOD_PER_MONK_DAY*6&&S.day%5===0)log('The larder runs low. The brothers will go hungry within days. Buy food at the market, or put more brothers to the farm.',true)}
+ if(S.gateCool>0)S.gateCool--;
+ if(S.year===1&&S.day===3&&freeMonks()>=4)log('Brothers without an obedience do no work. Assign them obediences in the cloister below.');
+ rollEvent();
+ S.day++;
+ if(S.day>CFG.SEASON_DAYS){S.day=1;S.season=(S.season+1)%4;
+  if(S.season===0)S.year++;
+  log(SEASONS[S.season]+' comes to the abbey.');seasonStart();
+  if(!S.over)faithTides()}
+ if(!S.over&&S.monks<CFG.MIN_MONKS)finish('lost','The abbey falls silent','Too few brothers remain to keep the offices. The bells ring no more.','silent');
+ if(!S.over&&S.day===1&&S.season===0&&S.year>=CFG.REVIEW_FROM)bishopReview();
+ if(S.pending)showDecision(); // redraw the question: the day's changes may alter what is possible
+ render();
+}
+
+/* --- Build and upgrade: the map calls this --- */
+AbbeyMap.maxLevel=CFG.MAX_LEVEL;AbbeyMap.granaryCap=granaryCap; // the map may show state.granary out of AbbeyMap.granaryCap()
+AbbeyMap.clock={started:false,paused:false,reason:'',speed:1}; // read-only for the map
+AbbeyMap.onClock=null;AbbeyMap.onEvent=null;AbbeyMap.onBuild=null; // optional callbacks the map may set
+function announceBuild(plot,kind,level){ // a building was just finished or enlarged: publish it for the map (state.lastBuild, AbbeyMap.onBuild)
+ S.lastBuild={seq:(S.lastBuild?S.lastBuild.seq:0)+1,plot,kind,level,year:S.year,season:S.season,day:S.day};
+ if(typeof AbbeyMap.onBuild==='function')try{AbbeyMap.onBuild(S.lastBuild)}catch(e){}}
+/* Costs live here, because mechanics owns the rules. The map asks for them: AbbeyMap.cost(plot, 'build'|'upgrade')
+   gives the gold needed now, or null if that action is not possible (plot not empty, not built, or at the top level). */
+const COSTS={brewery:100,scriptorium:150,farm:80,guesthouse:200,infirmary:150,dormitory:120};
+AbbeyMap.costs=COSTS; // base build cost per plot; upgrading from level N costs base x N
+AbbeyMap.cost=(k,a)=>{const p=S.plots[k];if(!p||!(k in COSTS))return null;
+ if(a==='build')return p.status==='empty'?COSTS[k]:null;
+ if(a==='upgrade')return p.status==='built'&&p.level<CFG.MAX_LEVEL?COSTS[k]*p.level:null;
+ return null};
+AbbeyMap.onPlotAction=(k,a)=>{
+ if(S.over||!started)return;
+ const p=S.plots[k],g=PLOTS[k];
+ const c=AbbeyMap.cost(k,a);if(c===null||S.gold<c)return;S.gold-=c;
+ if(a==='build'){p.status='building';p.buildProgress=0;log(`Masons begin the ${g.name.toLowerCase()}.`)}
+ else{p.level++;log(`The ${g.name.toLowerCase()} is enlarged to level ${p.level}.`);announceBuild(k,'upgraded',p.level)}
+};
+
+/* --- Clock and controls --- */
+let speed=1,paused=false,started=false,timer=null,pauseWhy='';
+function syncClock(){const c=AbbeyMap.clock,n={started,paused,reason:pauseWhy,speed};
+ if(c.started===n.started&&c.paused===n.paused&&c.reason===n.reason&&c.speed===n.speed)return;
+ Object.assign(c,n);if(typeof AbbeyMap.onClock==='function')try{AbbeyMap.onClock(c)}catch(e){}}
+const $$=id=>document.getElementById(id);
+function schedule(){clearInterval(timer);if(started&&!paused&&!S.over)timer=setInterval(dayTick,CFG.DAY_MS/speed)}
+/* Pause: freezes the clock. You can still plan (assign brothers, build, trade) while paused.
+   Leaving the tab pauses automatically and the game waits for you to press Resume. */
+function setPaused(v,why){if(!v&&S.pending){v=true;why='decision'} // a decision is waiting: the clock stays stopped
+ paused=v;pauseWhy=v?(why||'player'):'';$$('pause').textContent=paused?'Resume':'Pause';
+ const on=paused&&started&&!S.over&&why!=='tutorial'&&why!=='decision';$$('paused').hidden=!on;$$('map').classList.toggle('paused',on);
+ $$('paused-text').textContent=why==='away'?'Paused while you were away. The abbey waits for you.':'The abbey is paused. The brothers wait.';
+ schedule();syncClock()}
+$$('pause').onclick=$$('paused-resume').onclick=()=>setPaused(!paused);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&!S.over)setPaused(true,'away')});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='p'||e.ctrlKey||e.metaKey||e.altKey||!started||S.over)return;
+ if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;setPaused(!paused)});
+$$('decide-opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!S.pending||!DEC[S.pending.id])return;
+ const o=DEC[S.pending.id].opts[+b.dataset.i];if(!o||(o.can&&o.can())){showDecision();return} // the buttons were out of date (the day moved on): draw them again
+ S.pending=null;$$('decide').hidden=true;o.go();S.eventCool=CFG.DECISION_COOL;setPaused(false);render()};
+$$('dev-decide').onclick=()=>{if(S.pending||!started||S.over)return;const ids=Object.keys(DEC);openDecision(ids[(window.__devI=(window.__devI||0)+1)%ids.length])};
+$$('speed').onchange=e=>{speed=+e.target.value;schedule();syncClock()};
+$$('food').onclick=()=>{S.food+=50;render()};
+$$('gold').onclick=()=>{S.gold+=500;render()}; // testing aid until farms produce food
+
+/* --- End of game --- */
+/* Each ending has a picture slot: images/end-<kind>.webp on your site (any picture shape works, about 3:2 is best).
+   If the picture is missing, a built-in illustration is shown instead, so the screen never looks broken. */
+const END_ART={won:{img:'images/end-won.webp',icon:'🔔'},passed:{img:'images/end-passed.webp',icon:'📜'},
+ bankrupt:{img:'images/end-bankrupt.webp',icon:'🪙'},silent:{img:'images/end-silent.webp',icon:'🕯️'}};
+const LOSS_NAMES={hunger:'hunger',fever:'fever',wages:'unpaid expenses',faith:'lost faith'};
+function endLesson(kind){ // one practical sentence about the game, never a historical claim
+ if(kind==='won')return 'The Cardinal\'s advisor judged the whole house: its numbers, its buildings, its learning and its hospitality.';
+ if(kind==='passed')return 'The Cardinal\'s advisor looks for a thriving house. Plan for his list from the first year: more brothers, finished and enlarged buildings, learning, pilgrims, and a firm standing.';
+ if(kind==='bankrupt')return 'The abbey\'s expenses fall due at the start of every season. Keep enough gold in hand: the notes under your resources show what is due and when.';
+ const top=Object.keys(S.losses).sort((a,b)=>S.losses[b]-S.losses[a])[0];
+ return ({hunger:'Winter fields give very little food. The granary fills from the harvests, and the market sells food when you run short. Watch the food note under your resources.',
+  fever:'Sickness comes most often in winter. A brother serving at the infirmary can spare the sick, and a dormitory lets you take in new novices.',
+  wages:'Brothers leave when the abbey cannot pay its expenses. Keep gold in hand for each new season, and keep faith high so they trust you.',
+  faith:'Faith fades slowly, and a house with little of it loses brothers. Keep a brother at prayer in the abbey church.'})[S.losses[top]>0?top:'hunger'];}
+function endScreen(kind,title,text){
+ const a=END_ART[kind]||END_ART.silent,img=$$('end-img'),ic=$$('end-icon');
+ ic.textContent=a.icon;ic.hidden=false;img.hidden=true;img.onload=()=>{img.hidden=false;ic.hidden=true};img.onerror=()=>{img.hidden=true;ic.hidden=false};img.src=a.img;
+ $$('end-title').textContent=title;$$('end-text').textContent=text+(S.bishop&&kind!=='won'?' You had been called to the bishop\'s seat before this.':'');
+ $$('end-lesson').textContent=endLesson(kind);
+ const lost=Object.keys(S.losses).reduce((n,k)=>n+S.losses[k],0),why=Object.keys(S.losses).filter(k=>S.losses[k]>0).map(k=>`${S.losses[k]} ${LOSS_NAMES[k]}`).join(', ');
+ const st=[['Reached',`Year ${S.year}, ${SEASONS[S.season].toLowerCase()}`],['Brothers',S.monks],['Gold',Math.floor(S.gold)],
+  ['Buildings',`${builtCount()} of 6 (${enlarged()} enlarged)`],['Knowledge copied',Math.floor(S.stats.knowledge)],['Pilgrim parties',S.stats.pilgrims],
+  ['Brothers lost',lost?`${lost} (${why})`:'none']];
+ $$('end-stats').innerHTML=st.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ $$('end-goals').innerHTML=`<h3>The Cardinal's advisor's list (${goalsMet()} of ${GOALS.length}; ${CFG.GOALS_NEEDED} needed)</h3>`+GOALS.map(g=>`<div class="small">${g.ok()?'✓':'○'} ${g.label}</div>`).join('');
+ $$('keep').hidden=kind!=='won';$$('end').hidden=false;$$(kind==='won'?'keep':'restart').focus();
+ const box=$$('end').firstElementChild;if(box)box.scrollTop=0}
+function finish(result,title,text,kind){S.over=result;S.pending=null;$$('decide').hidden=true;clearInterval(timer);clearSave();tutEnd();$$('paused').hidden=true;$$('map').classList.remove('paused');
+ endScreen(kind,title,text);render()}
+$$('keep').onclick=()=>{S.over=null;$$('end').hidden=true;log('The abbey carries on under your care, and the bells ring on.');setPaused(false);render()};
+function newAbbey(){tutEnd();clearSave();Object.assign(S,fresh());emptyPlots();logs.length=0;
+ log('A new abbot takes the keys. May the work be blessed.');
+ $$('end').hidden=true;$$('decide').hidden=true;started=false;setPaused(false);showStart();render()}
+$$('restart').onclick=newAbbey;
+
+/* --- Save and load: the abbey is saved in this browser after every change (version 1).
+   Where storage is blocked, as in some previews, the game still plays but cannot be kept. --- */
+const SAVE_KEY='abbey-of-saint-claude-save',SAVE_VERSION=1;
+let storageOk=true,hasSave=false,savedData=null,armed=null;
+function clearSave(){hasSave=false;savedData=null;try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function save(){if(!started||S.over)return;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:SAVE_VERSION,s:S,logs}));storageOk=true;hasSave=true}catch(e){storageOk=false}
+ $$('save-note').textContent=storageOk?'Saved automatically':'Saving is not available here: progress will not be kept'}
+function validSave(d){ // reject anything damaged or from another version, so a bad save can never break the game
+ try{if(!d||d.v!==SAVE_VERSION||!d.s||typeof d.s!=='object')return false;const x=d.s;
+  if(!['gold','food','ale','knowledge','faith','monks','seeds','hops','season','day','year'].every(k=>Number.isFinite(x[k])))return false;
+  if(x.over||x.monks<CFG.MIN_MONKS||x.season<0||x.season>3)return false;
+  if(!x.plots||!NAMES.every(k=>x.plots[k]&&['empty','building','built'].includes(x.plots[k].status)&&Number.isFinite(x.plots[k].level)&&x.plots[k].level>=1&&x.plots[k].level<=CFG.MAX_LEVEL&&Number.isFinite(x.plots[k].buildProgress)))return false;
+  if(!x.activities||!x.monksAssigned||!Object.keys(ACT).every(a=>x.activities[a]&&typeof x.activities[a]==='object'&&Number.isFinite(x.monksAssigned[ACT[a].post])))return false;
+  if(!x.stats||!Number.isFinite(x.stats.knowledge)||!Number.isFinite(x.stats.pilgrims))return false;
+  return true}catch(e){return false}}
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return validSave(d)?d:null}catch(e){return null}}
+const esc=t=>String(t).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+function continueSave(){const d=savedData||readSave();if(!d)return;
+ Object.assign(S,fresh(),d.s);S.lastEvent=null;S.lastBuild=null;if(S.pending&&!DEC[S.pending.id])S.pending=null;clampAssign(); // a loaded game starts with nothing to replay
+ logs.length=0;(Array.isArray(d.logs)?d.logs:[]).slice(0,8).forEach(l=>{if(l&&typeof l.t==='string')logs.push({t:esc(l.t),bad:!!l.bad})});
+ log('Welcome back, Abbot. The bells ring again.');
+ showDecision(); // a decision that was waiting when you left is asked again
+ started=true;setPaused(false);$$('start').hidden=true;render()}
+function showStart(){savedData=readSave();hasSave=!!savedData;armed=null;
+ const c=$$('continue'),i=$$('save-info'),b=$$('begin');c.hidden=i.hidden=!hasSave;
+ if(hasSave){const x=savedData.s;i.textContent=`Your saved abbey: year ${x.year}, ${SEASONS[x.season].toLowerCase()}, day ${x.day} · ${x.monks} brothers · ${Math.floor(x.gold)} gold`}
+ startTexts();
+ $$('start').hidden=false;(hasSave?c:b).focus()}
+let newArmed=false,newTimer=null; // the in-game "New abbey" button asks twice before it throws away your abbey
+$$('newgame').onclick=()=>{const b=$$('newgame');
+ if(!newArmed){newArmed=true;b.textContent='Sure? Click again';clearTimeout(newTimer);newTimer=setTimeout(()=>{newArmed=false;b.textContent='New abbey'},4000);return}
+ newArmed=false;clearTimeout(newTimer);b.textContent='New abbey';newAbbey()};
+
+/* --- Cloister and market panel (reads and writes the state; drawn after every map render) --- */
+const BASE={food:1,ale:7,knowledge:4},LOT=5,SHOP={food:{gold:CFG.FOOD_BUY_GOLD,n:CFG.FOOD_BUY_N},seeds:{gold:15,n:10},hops:{gold:20,n:8}}; // prices are fixed: selling never lowers them
+const quote=g=>BASE[g]*LOT;
+function sell(g){if(S[g]<LOT)return;S[g]-=LOT;S.gold+=quote(g)}
+function buy(i){const o=SHOP[i];if(S.gold<o.gold)return;S.gold-=o.gold;S[i]+=o.n}
+/* A novice at the gate: a slower, dearer way to refill the cloister, open even without a dormitory. */
+const gateBlock=()=>S.monks>=cells()?'no free cell':S.gateCool>0?`ready in ${S.gateCool} days`:S.gold<CFG.GATE_GOLD?'needs gold':S.food<CFG.GATE_FOOD?'needs food':'';
+function gate(){if(gateBlock())return;S.gold-=CFG.GATE_GOLD;S.food-=CFG.GATE_FOOD;S.monks++;S.gateCool=CFG.GATE_COOLDOWN;log('A young man at the gate is received as a novice.')}
+const cl=document.getElementById('cloister');
+function drawCloister(){
+ const af=document.activeElement,fk=af&&cl.contains(af)?af.dataset.id:null,free=freeMonks();
+ let h=`<h2>The cloister</h2><p>${S.monks} brothers (${free} free) · cells for ${cells()}. Each brother serves the obedience you give him and works in cycles.${free>0?' Brothers without an obedience do no work: press + to give them one.':''}</p>`;
+ for(const name in ACT){const d=ACT[name],k=d.post,a=S.activities[name],ok=built(k),m=S.monksAssigned[k],cap=ok?slots(k):0;
+  const nm=k==='church'?'Abbey church':PLOTS[k].name;
+  const st=!ok?'Not yet built':m<1?'No brothers assigned':a.note||'Working';
+  h+=`<div class="row"><div><b>${nm}</b> · ${d.label}<div class="small${a.note&&m>0?' bad':''}">${st}</div></div>`+
+   `<div class="bar"><i style="width:${a.progress*100}%"></i></div><div class="stepper">`+
+   `<button data-id="${k}-" data-post="${k}" data-d="-1" aria-label="Remove a brother from the ${nm}" ${m<1?'disabled':''}>−</button><span>${m}/${cap}</span>`+
+   `<button data-id="${k}+" data-post="${k}" data-d="1" aria-label="Assign a brother to the ${nm}" ${!ok||free<1||m>=cap?'disabled':''}>+</button></div></div>`}
+ h+='<h2 style="margin-top:12px">The market</h2><div class="mk">';
+ for(const i in SHOP)h+=`<button data-id="b${i}" data-buy="${i}" ${S.gold<SHOP[i].gold?'disabled':''}>Buy ${SHOP[i].n} ${i} (${SHOP[i].gold} gold)</button>`;
+ h+=`<button data-id="gate" data-gate="1" ${gateBlock()?'disabled':''}>Receive a novice at the gate (${CFG.GATE_GOLD} gold, ${CFG.GATE_FOOD} food)${gateBlock()?' · '+gateBlock():''}</button>`;
+ for(const g in BASE)h+=`<button data-id="s${g}" data-sell="${g}" ${S[g]<LOT?'disabled':''}>Sell ${LOT} ${g} (${quote(g)} gold)</button>`;
+ cl.innerHTML=h+'</div>'+goalsHtml();
+ if(fk){const el=cl.querySelector(`[data-id="${fk}"]`);if(el&&!el.disabled)el.focus()}
+}
+cl.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!started||S.over)return;
+ if(b.dataset.post){const k=b.dataset.post,d=+b.dataset.d;
+  if(d>0&&freeMonks()>0&&built(k)&&S.monksAssigned[k]<slots(k))S.monksAssigned[k]++;
+  if(d<0&&S.monksAssigned[k]>0)S.monksAssigned[k]--}
+ else if(b.dataset.gate)gate();else if(b.dataset.buy)buy(b.dataset.buy);else if(b.dataset.sell)sell(b.dataset.sell);
+ render()};
+const _render=render;render=()=>{_render();syncClock();drawCloister();drawLedger();save();tutRefresh()}; // map renders now also redraw this panel
+
+/* --- Ledger: short notes under the resources so the player can plan (estimates, not promises) --- */
+function foodNet(){let n=-S.monks*CFG.FOOD_PER_MONK_DAY; // food per day into the larder: the farm's yield less what the brothers, brewery, guests and sick use
+ for(const a in ACT){const d=ACT[a],m=S.monksAssigned[d.post];if(!built(d.post)||m<1)continue;const L=lvl(d.post);
+  let f=d.out(m,L).food||0;if(a==='farming'&&S.season!==3&&S.granary<granaryCap())f*=1-CFG.GRANARY_SHARE; // part of the harvest goes to the granary
+  n+=(f-(d.cost(m,L).food||0))/d.days}
+ if(S.season===3&&S.granary>0)n+=S.granary/(CFG.SEASON_DAYS-S.day+1); // the winter release from the granary
+ return n}
+function drawLedger(){
+ const due=upkeep(),toEnd=CFG.SEASON_DAYS-S.day+1,net=foodNet(),free=freeMonks(),c=[];
+ c.push(`<span class="chip${S.gold<due?' bad':''}">💰 Expenses: ${due} gold due in ${toEnd} day${toEnd>1?'s':''}</span>`);
+ const left=net<-.05?Math.floor(S.food/-net):Infinity;
+ c.push(`<span class="chip${left<30?' bad':''}">🌾 Food: ${net>.05?'+'+net.toFixed(1)+' a day':net>=-.05?'steady':net.toFixed(1).replace('-','−')+' a day, about '+left+' days left'}</span>`);
+ if(granaryCap()>0||S.granary>0)c.push(`<span class="chip">🏺 Granary: ${Math.floor(S.granary)} of ${granaryCap()}${S.season===3?' · open for the winter':''}</span>`);
+ const np=novicePull(),gift=Math.round((faithGift()-1)*100);
+ c.push(S.faith<CFG.LOW_FAITH?`<span class="chip bad">🙏 Faith is low: a brother may lose heart each season</span>`:`<span class="chip">🙏 Faith: pilgrims give ${gift>=0?'+':'−'}${Math.abs(gift)}%, ${np>0?'a novice may come ('+Math.round(np*100)+'% each season)':'too few novices come yet'}</span>`);
+ if(free>0)c.push(`<span class="chip">👥 ${free} brother${free>1?'s':''} without an obedience</span>`);
+ const nextY=S.year+1,toSpring=(3-S.season)*CFG.SEASON_DAYS+toEnd;
+ c.push(S.bishop?`<span class="chip">🧭 Called to the bishop's seat</span>`:nextY<CFG.REVIEW_FROM?`<span class="chip">🧭 Cardinal's advisor: first visit in year ${CFG.REVIEW_FROM}</span>`
+  :`<span class="chip">🧭 Cardinal's advisor: ${goalsMet()} of ${GOALS.length} accomplishments · next visit in ${toSpring} days${nextY>=CFG.REVIEW_LAST?' (the chapter decides)':''}</span>`);
+ $$('ledger').innerHTML=c.join('')}
+if(typeof location!=='undefined'&&/[?&]dev\b/.test(location.search))$$('dev').hidden=false; // testing aids only with ?dev in the address
+
+/* --- Tutorial: a guided first game. The clock stays paused while the coach talks. Each step can point at part of the page,
+   and some wait for you to do something. Nothing here is saved: reloading simply gives you a normal game. --- */
+const tut={on:false,i:0};
+const HUD=n=>`#hud .res:nth-child(${n})`;
+const farmReady=()=>S.plots.farm.status==='built';
+const STEPS=[
+ {t:'Welcome, Abbot',x:'This short tour explains what everything is and helps you start your abbey. The clock is paused while we talk. You can skip the tour at any time.'},
+ {t:'Your goal',x:`Grow the abbey so that the Cardinal's advisor is pleased with it. He visits each spring from year ${CFG.REVIEW_FROM}. Earn ${CFG.GOALS_NEEDED} of the ${GOALS.length} accomplishments listed under "The Cardinal's regard" and you will be called to serve as bishop. First, though, the abbey must survive.`,hl:'#goals'},
+ {t:'Gold',x:`Gold pays the abbey's expenses, due at the start of every season (${CFG.WAGE_PER_MONK} for each brother and ${CFG.UPKEEP_PER_LEVEL} for each building level), and it buys new buildings. You earn it from pilgrims and by selling ale and knowledge. If the expenses go unpaid, brothers will leave.`,hl:HUD(1)},
+ {t:'Food',x:`The brothers eat a little every day. Farmers grow food, and ${Math.round(CFG.GRANARY_SHARE*100)} percent of each harvest goes into the granary, which is opened to feed the brothers in winter, when the fields give only ${Math.round(FARM_SEASON[3]*100)} percent as much. If the larder runs empty you can buy food at the market, but it is dear. When there is no food at all, the brothers go hungry and then die.`,hl:HUD(2)},
+ {t:'Ale',x:'Ale is brewed at the brewery from hops and food. You can sell it at the market, and pilgrims at the guesthouse drink it.',hl:HUD(3)},
+ {t:'Knowledge',x:`Knowledge is copied by the brothers in the scriptorium. It sells at the market, and ${GOALS[2].label.match(/\d+/)[0]} copied in all is one of the Cardinal's accomplishments.`,hl:HUD(4)},
+ {t:'Faith',x:'Faith is raised by prayer in the abbey church and by the infirmary. It fades slowly. A holy house is given more by pilgrims, draws novices to its gate, and keeps its brothers through hard times. Pilgrims will not come without it, and with too little a brother may lose heart and leave.',hl:HUD(5)},
+ {t:'Brothers',x:'Your brothers are your workers. Each eats every day and is paid every season. In a monastery, each brother is given an obedience, a duty assigned by the abbot, and serves one at a time. The cloister has cells for 8 brothers until you build a dormitory.',hl:HUD(6)},
+ {t:'Seeds and hops',x:'Farmers plant seeds, and only some come back at harvest. The brewery uses up hops. Both are bought at the market when you run low.',hl:`${HUD(7)}, ${HUD(8)}`},
+ {t:'The six plots',x:'Six plots of land surround the abbey church. Each can hold a building where brothers do a different kind of work. Click a plot to see what it does and what it costs.',hl:'#map'},
+ {t:'Build a farm',x:`Food comes first. Click the Farm plot (lower left of the map), then press "Build farm (${COSTS.farm} gold)" in the panel below the map.`,hl:'svg.hot g[aria-label^="Farm"]',
+  done:()=>S.plots.farm.status!=='empty',wait:()=>'Waiting for you to start the farm.'},
+ {t:'The builders work',x:'Builders need about 6 days. The clock will run for a moment until the farm is finished.',hl:'svg.hot g[aria-label^="Farm"]',run:true,
+  done:farmReady,wait:()=>`Building the farm: ${Math.round(S.plots.farm.buildProgress*100)}%`},
+ {t:'Give the farmers an obedience',x:'Brothers only work when you give them an obedience. In the cloister, press + beside Farm until three or four brothers are serving there. Farmers feed the whole abbey.',hl:'#cloister button[data-post="farm"][data-d="1"]',
+  done:()=>S.monksAssigned.farm>=3,wait:()=>`Brothers at the farm: ${S.monksAssigned.farm} (aim for 3 or 4).`},
+ {t:'Send a brother to pray',x:'Now send one brother to the Abbey church. Prayer keeps faith from fading away. Press + beside Abbey church.',hl:'#cloister button[data-post="church"][data-d="1"]',
+  done:()=>S.monksAssigned.church>=1,wait:()=>'Waiting for a brother at the abbey church.'},
+ {t:'The market',x:'Here you buy food, seeds and hops, and sell food, ale and knowledge. Prices stay the same however much you sell. Food is dear to buy and cheap to sell, so it is better to grow your own. A novice at the gate is a way to replace a brother you have lost.',hl:'#cloister .mk'},
+ {t:'Seasons and hard times',hl:'#ledger',x:'Each season lasts 20 days, and the expenses fall due on its first day. The notes under your resources show what is due, how long the food will last and what the granary holds. The first two years bring no storms, thieves or tithes, so you can find your feet. Now and then a visitor asks for your decision, and the clock waits while you choose. The chronicle warns you when food runs low. If you lose brothers, receive a novice at the gate, or build a dormitory and give a brother the work of training novices.'},
+ {t:'Your abbey awaits',x:`Build a brewery next (${COSTS.brewery} gold) and give it a brother. Then add the scriptorium, guesthouse, dormitory and infirmary as your treasury allows. Pause at any time with the Pause button or the P key. Press Finish to start the clock.`}
+];
+const clearHL=()=>document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
+function tutRefresh(){if(!tut.on)return;const st=STEPS[tut.i];
+ clearHL();if(st.hl)document.querySelectorAll(st.hl).forEach(e=>e.classList.add('tut-hl'));
+ const ok=!st.done||st.done();
+ if(st.run&&ok&&!paused)setPaused(true,'tutorial'); // the awaited moment has come: stop the clock again
+ $$('coach-next').disabled=!ok;
+ $$('coach-wait').textContent=ok?(st.done?'✓ Well done. Press Next.':''):st.wait();}
+function tutGo(i){tut.i=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[tut.i];
+ $$('coach-step').textContent=`Step ${tut.i+1} of ${STEPS.length}`;$$('coach-title').textContent=st.t;$$('coach-text').textContent=st.x;
+ $$('coach-back').disabled=tut.i===0;$$('coach-next').textContent=tut.i===STEPS.length-1?'Finish':'Next';
+ setPaused(!(st.run&&!st.done()),'tutorial');tutRefresh();
+ const t=st.hl&&document.querySelector(st.hl);
+ if(t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function tutEnd(){tut.on=false;clearHL();$$('coach').hidden=true;document.body.classList.remove('tut')}
+function startTutorial(){Object.assign(S,fresh());emptyPlots();logs.length=0;$$('decide').hidden=true;
+ log('Welcome, Abbot. Eight brothers await your guidance.');
+ started=true;$$('start').hidden=true;tut.on=true;$$('coach').hidden=false;document.body.classList.add('tut');tutGo(0);render()}
+$$('coach-next').onclick=()=>{if(tut.i===STEPS.length-1){tutEnd();log('The bells ring. The abbey\'s work begins.');setPaused(false);render()}else tutGo(tut.i+1)};
+$$('coach-back').onclick=()=>tutGo(tut.i-1);
+$$('coach-skip').onclick=()=>{tutEnd();log('The bells ring. The abbey\'s work begins.');setPaused(false);render()};
+
+/* --- Start --- */
+Object.assign(S,fresh());
+log('Welcome, Abbot. Eight brothers await your guidance.');
+$$('start-text').textContent=`Eight brothers, 300 gold and six empty plots. Keep them fed and paid, and build the abbey up: if the Cardinal's advisor is pleased with what he finds, you may be called to serve as bishop of your own diocese.`;
+const startTexts=()=>{$$('begin').textContent=hasSave?'Begin a new abbey':'Begin the first day';$$('tutorial').textContent='Learn how to play'};
+function confirmStart(btn,go){ // with a saved abbey, either start button asks twice before it throws the save away
+ if(hasSave&&armed!==btn){armed=btn;startTexts();btn.textContent='Start over? Your saved abbey will be lost. Click again.';return}
+ if(hasSave)clearSave();go()}
+$$('begin').onclick=()=>confirmStart($$('begin'),()=>{
+ started=true;$$('start').hidden=true;log('The bells ring. The abbey\'s first day begins.');schedule();render()});
+$$('tutorial').onclick=()=>confirmStart($$('tutorial'),startTutorial);
+$$('continue').onclick=continueSave;
+showStart();
+render();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
+</body></html>

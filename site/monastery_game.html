@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abbey of Saint Claude</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Georgia, serif; background: linear-gradient(135deg, #8B4513, #D2B48C, #F5DEB3); min-height: 100vh; color: #2F1B14; }
+        .game-container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; background: rgba(139, 69, 19, 0.8); color: #F5DEB3; padding: 20px; border-radius: 10px 10px 0 0; border: 3px solid #8B4513; }
+        .header h1 { font-size: 2.5em; margin-bottom: 5px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .main-content { background: rgba(245, 222, 179, 0.95); border: 3px solid #8B4513; border-top: none; border-radius: 0 0 10px 10px; padding: 20px; }
+        .status-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .resource { background: rgba(139, 69, 19, 0.1); padding: 10px; border-radius: 8px; border: 2px solid #D2B48C; text-align: center; }
+        .resource-name { font-weight: bold; margin-bottom: 5px; color: #8B4513; }
+        .resource-amount { font-size: 1.2em; color: #2F1B14; }
+        .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .action-card { background: rgba(210, 180, 140, 0.3); border: 2px solid #D2B48C; border-radius: 10px; padding: 15px; }
+        .action-title { font-size: 1.2em; font-weight: bold; margin-bottom: 8px; color: #8B4513; border-bottom: 1px solid #D2B48C; padding-bottom: 5px; }
+        .action-description { font-size: 0.9em; margin-bottom: 10px; line-height: 1.4; }
+        .progress-bar { width: 100%; height: 20px; background: rgba(139, 69, 19, 0.2); border-radius: 10px; margin: 5px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #228B22, #32CD32); transition: width 0.3s ease; border-radius: 10px; }
+        .btn { background: linear-gradient(145deg, #D2B48C, #DEB887); border: 2px solid #8B4513; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: bold; color: #2F1B14; transition: all 0.2s ease; }
+        .btn:hover { background: linear-gradient(145deg, #DEB887, #F5DEB3); transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .log { background: rgba(139, 69, 19, 0.05); border: 2px solid #D2B48C; border-radius: 8px; height: 150px; overflow-y: auto; padding: 10px; font-family: 'Courier New', monospace; font-size: 0.85em; }
+        .log-entry { margin-bottom: 5px; padding: 2px 0; }
+        .log-entry.positive { color: #228B22; }
+        .log-entry.negative { color: #8B0000; }
+        .log-entry.info { color: #4682B4; }
+        .season-indicator { text-align: center; font-size: 1.1em; font-weight: bold; color: #8B4513; margin-bottom: 15px; padding: 10px; background: rgba(210, 180, 140, 0.3); border-radius: 8px; border: 2px solid #D2B48C; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏰 Abbey of Saint Claude</h1>
+            <p>A humble monastery management game</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="season-indicator">
+                <span id="season-display">Spring - Day 1</span>
+            </div>
+            
+            <div class="status-bar">
+                <div class="resource">
+                    <div class="resource-name">💰 Gold</div>
+                    <div class="resource-amount" id="gold">100</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">🌾 Food</div>
+                    <div class="resource-amount" id="food">50</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">🍺 Ale</div>
+                    <div class="resource-amount" id="ale">20</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">📚 Knowledge</div>
+                    <div class="resource-amount" id="knowledge">10</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">⛪ Faith</div>
+                    <div class="resource-amount" id="faith">25</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">👥 Monks</div>
+                    <div class="resource-amount"><span id="monks">8</span> (<span id="available-monks">8</span> free)</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">🌱 Seeds</div>
+                    <div class="resource-amount" id="seeds">10</div>
+                </div>
+                <div class="resource">
+                    <div class="resource-name">🌿 Hops</div>
+                    <div class="resource-amount" id="hops">5</div>
+                </div>
+            </div>
+            
+            <div class="actions-grid">
+                <div class="action-card">
+                    <div class="action-title">🌾 Tend the Fields</div>
+                    <div class="action-description">Plant seeds to grow crops. Requires seeds and monks to work the land.</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="farming-progress" style="width: 0%"></div>
+                    </div>
+                    <button class="btn" onclick="startFarming()">Start Farming (3 Seeds)</button>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-title">🍺 Brew Ale</div>
+                    <div class="action-description">Brew ale using hops and food. Creates valuable drink for trade and pilgrims.</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="brewing-progress" style="width: 0%"></div>
+                    </div>
+                    <button class="btn" onclick="startBrewing()">Start Brewing (2 Hops, 3 Food)</button>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-title">📚 Study & Teach</div>
+                    <div class="action-description">Monks study scriptures and teach visitors, gaining knowledge and attracting scholars.</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="studying-progress" style="width: 0%"></div>
+                    </div>
+                    <button class="btn" onclick="startStudying()">Begin Studies</button>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-title">⛪ Prayer & Worship</div>
+                    <div class="action-description">Daily prayers strengthen faith and attract devout pilgrims to your monastery.</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="praying-progress" style="width: 0%"></div>
+                    </div>
+                    <button class="btn" onclick="startPraying()">Gather for Prayer</button>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div>
+                    <h3 style="color: #8B4513; margin-bottom: 10px;">📈 Expand Abbey</h3>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <button class="btn" onclick="recruitMonk()">Recruit Monk (50 Gold)</button>
+                        <button class="btn" onclick="buySeeds()">Buy Seeds (20 Gold)</button>
+                        <button class="btn" onclick="buyHops()">Buy Hops (25 Gold)</button>
+                        <button class="btn" onclick="upgradeBrewery()">Upgrade Brewery (100 Gold)</button>
+                        <button class="btn" onclick="upgradeAbbey()">Upgrade Abbey (200 Gold)</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="color: #8B4513; margin-bottom: 10px;">💼 Trade</h3>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <button class="btn" onclick="sellFood()">Sell Food (10 Food → 15 Gold)</button>
+                        <button class="btn" onclick="sellAle()">Sell Ale (5 Ale → 20 Gold)</button>
+                        <button class="btn" onclick="acceptPilgrims()">Accept Pilgrims</button>
+                        <button class="btn" onclick="sellMonasteryBooks()">Sell Books (20 Knowledge → 80 Gold)</button>
+                        <button class="btn" onclick="solicitDonations()">Solicit Donations (15 Faith → ~55 Gold)</button>
+                    </div>
+                    <h3 style="color: #8B0000; margin: 10px 0 10px 0;">🆘 Emergency</h3>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <button class="btn" onclick="emergencyLabor()" style="font-size: 0.8em;">Emergency Labor</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="color: #8B4513; margin-bottom: 10px;">👔 Assign Roles</h3>
+                    <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.85em;">
+                        <button class="btn" onclick="toggleRole('noviceMaster')" id="role-noviceMaster">Novice Master</button>
+                        <button class="btn" onclick="toggleRole('brewmaster')" id="role-brewmaster">Brewmaster</button>
+                        <button class="btn" onclick="toggleRole('prefect')" id="role-prefect">Prefect</button>
+                        <button class="btn" onclick="toggleRole('rector')" id="role-rector">Rector</button>
+                        <button class="btn" onclick="toggleRole('guestMaster')" id="role-guestMaster">Guest Master</button>
+                        <button class="btn" onclick="toggleRole('hospitaler')" id="role-hospitaler">Hospitaler</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3 style="color: #8B4513; margin-bottom: 10px;">📜 Abbey Chronicle</h3>
+                <div class="log" id="game-log">
+                    <div class="log-entry info">Welcome, Abbot! Your humble monastery awaits your guidance...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Game state
+let gameState = {
+    gold: 100, food: 50, ale: 20, knowledge: 10, faith: 25,
+    monks: 8, availableMonks: 8, day: 1, season: 0,
+    farmingLevel: 1, breweryLevel: 1, abbeyLevel: 1,
+    seeds: 10, hops: 5,
+    roles: { noviceMaster: false, brewmaster: false, prefect: false, rector: false, guestMaster: false, hospitaler: false },
+    activities: { farming: {active: false, progress: 0}, brewing: {active: false, progress: 0}, studying: {active: false, progress: 0}, praying: {active: false, progress: 0} }
+};
+
+const seasons = ['Spring', 'Summer', 'Autumn', 'Winter'];
+let dailyUpkeep = 15;
+
+// Update display
+function updateDisplay() {
+    document.getElementById('gold').textContent = gameState.gold;
+    document.getElementById('food').textContent = gameState.food;
+    document.getElementById('ale').textContent = gameState.ale;
+    document.getElementById('knowledge').textContent = gameState.knowledge;
+    document.getElementById('faith').textContent = gameState.faith;
+    document.getElementById('monks').textContent = gameState.monks;
+    document.getElementById('available-monks').textContent = gameState.availableMonks;
+    document.getElementById('seeds').textContent = gameState.seeds;
+    document.getElementById('hops').textContent = gameState.hops;
+    document.getElementById('season-display').textContent = seasons[gameState.season] + ' - Day ' + gameState.day;
+    updateRoleButtons();
+}
+
+function addLogEntry(message, type = 'info') {
+    const log = document.getElementById('game-log');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry ' + type;
+    entry.textContent = message;
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+    while (log.children.length > 20) log.removeChild(log.firstChild);
+}
+
+// Activity functions
+function startActivity(activityName, duration, callback) {
+    if (gameState.activities[activityName].active) return;
+    
+    gameState.activities[activityName].active = true;
+    gameState.activities[activityName].progress = 0;
+    
+    const progressBar = document.getElementById(activityName + '-progress');
+    const interval = setInterval(() => {
+        gameState.activities[activityName].progress += 100;
+        const percentage = (gameState.activities[activityName].progress / duration) * 100;
+        progressBar.style.width = percentage + '%';
+        
+        if (gameState.activities[activityName].progress >= duration) {
+            clearInterval(interval);
+            gameState.activities[activityName].active = false;
+            gameState.activities[activityName].progress = 0;
+            progressBar.style.width = '0%';
+            callback();
+        }
+    }, 100);
+}
+
+function startFarming() {
+    if (gameState.availableMonks < 2) return addLogEntry("Need at least 2 available monks for farming!", 'negative');
+    if (gameState.seeds < 3) return addLogEntry("Need at least 3 seeds to plant crops!", 'negative');
+    
+    gameState.seeds -= 3;
+    updateDisplay();
+    startActivity('farming', 5000, () => {
+        const multiplier = Math.max(0.3, gameState.availableMonks / 8);
+        const foodGained = Math.floor((15 + gameState.farmingLevel * 5 + gameState.abbeyLevel * 2) * multiplier);
+        const seedsGained = Math.floor(foodGained / 4);
+        gameState.food += foodGained;
+        gameState.seeds += seedsGained;
+        addLogEntry(`Harvest complete! Gained ${foodGained} Food and ${seedsGained} Seeds.`, 'positive');
+        updateDisplay();
+    });
+}
+
+function startBrewing() {
+    if (gameState.availableMonks < 1) return addLogEntry("Need at least 1 available monk for brewing!", 'negative');
+    if (gameState.food < 3) return addLogEntry("Need at least 3 Food to brew ale!", 'negative');
+    if (gameState.hops < 2) return addLogEntry("Need at least 2 Hops to brew ale!", 'negative');
+    
+    gameState.food -= 3;
+    gameState.hops -= 2;
+    updateDisplay();
+    startActivity('brewing', 7000, () => {
+        const multiplier = Math.max(0.3, gameState.availableMonks / 6);
+        const aleGained = Math.floor((8 + gameState.breweryLevel * 3 + gameState.abbeyLevel) * multiplier);
+        gameState.ale += aleGained;
+        addLogEntry(`Brewing finished! Gained ${aleGained} Ale.`, 'positive');
+        updateDisplay();
+    });
+}
+
+function startStudying() {
+    if (gameState.availableMonks < 1) return addLogEntry("Need at least 1 available monk for studying!", 'negative');
+    
+    startActivity('studying', 6000, () => {
+        const multiplier = Math.max(0.4, gameState.availableMonks / 5);
+        const knowledgeGained = Math.floor((5 + gameState.abbeyLevel * 2) * multiplier);
+        gameState.knowledge += knowledgeGained;
+        addLogEntry(`Studies complete! Gained ${knowledgeGained} Knowledge.`, 'positive');
+        updateDisplay();
+    });
+}
+
+function startPraying() {
+    if (gameState.availableMonks < 1) return addLogEntry("Need at least 1 available monk for prayer!", 'negative');
+    
+    startActivity('praying', 4000, () => {
+        const multiplier = Math.max(0.4, gameState.availableMonks / 5);
+        const faithGained = Math.floor((8 + gameState.abbeyLevel * 2) * multiplier);
+        gameState.faith += faithGained;
+        addLogEntry(`Prayers concluded! Gained ${faithGained} Faith.`, 'positive');
+        updateDisplay();
+    });
+}
+
+// Management functions
+function recruitMonk() {
+    if (gameState.gold >= 50) {
+        gameState.gold -= 50;
+        gameState.monks += 1;
+        gameState.availableMonks += 1;
+        dailyUpkeep += 2;
+        addLogEntry(`New monk joins the abbey! Daily upkeep now ${dailyUpkeep} Gold.`, 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough gold to recruit a monk!", 'negative');
+    }
+}
+
+function buySeeds() {
+    if (gameState.gold >= 20) {
+        gameState.gold -= 20;
+        gameState.seeds += 10;
+        addLogEntry("Purchased seeds from traveling merchants.", 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough gold for seeds!", 'negative');
+    }
+}
+
+function buyHops() {
+    if (gameState.gold >= 25) {
+        gameState.gold -= 25;
+        gameState.hops += 8;
+        addLogEntry("Purchased hops for brewing.", 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough gold for hops!", 'negative');
+    }
+}
+
+function upgradeBrewery() {
+    if (gameState.gold >= 100) {
+        gameState.gold -= 100;
+        gameState.breweryLevel += 1;
+        addLogEntry(`Brewery upgraded to level ${gameState.breweryLevel}!`, 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough gold to upgrade brewery!", 'negative');
+    }
+}
+
+function upgradeAbbey() {
+    if (gameState.gold >= 200) {
+        gameState.gold -= 200;
+        gameState.abbeyLevel += 1;
+        addLogEntry(`Abbey upgraded to level ${gameState.abbeyLevel}!`, 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough gold to upgrade abbey!", 'negative');
+    }
+}
+
+function sellFood() {
+    if (gameState.food >= 10) {
+        gameState.food -= 10;
+        gameState.gold += 15;
+        addLogEntry("Sold food for 15 Gold.", 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough food to sell!", 'negative');
+    }
+}
+
+function sellAle() {
+    if (gameState.ale >= 5) {
+        gameState.ale -= 5;
+        gameState.gold += 20;
+        addLogEntry("Sold ale for 20 Gold.", 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough ale to sell!", 'negative');
+    }
+}
+
+function acceptPilgrims() {
+    if (gameState.faith >= 20) {
+        const goldGain = 25 + Math.floor(Math.random() * 20);
+        if (gameState.food >= 8) {
+            gameState.gold += goldGain;
+            gameState.food -= 8;
+            gameState.faith += 5;
+            addLogEntry(`Pilgrims visited! Gained ${goldGain} Gold.`, 'positive');
+            updateDisplay();
+        } else {
+            addLogEntry("Not enough food to host pilgrims!", 'negative');
+        }
+    } else {
+        addLogEntry("Faith too low to attract pilgrims!", 'negative');
+    }
+}
+
+// Role management
+function getRoleName(role) {
+    const names = {
+        noviceMaster: 'Novice Master', brewmaster: 'Brewmaster', prefect: 'Prefect',
+        rector: 'Rector', guestMaster: 'Guest Master', hospitaler: 'Hospitaler'
+    };
+    return names[role];
+}
+
+function updateRoleButtons() {
+    Object.keys(gameState.roles).forEach(role => {
+        const button = document.getElementById('role-' + role);
+        if (button) {
+            if (gameState.roles[role]) {
+                button.textContent = getRoleName(role) + ' ✓';
+                button.style.background = 'linear-gradient(145deg, #90EE90, #98FB98)';
+            } else {
+                button.textContent = getRoleName(role);
+                button.style.background = 'linear-gradient(145deg, #D2B48C, #DEB887)';
+            }
+            button.disabled = !gameState.roles[role] && gameState.availableMonks === 0;
+        }
+    });
+}
+
+function toggleRole(roleName) {
+    if (gameState.roles[roleName]) {
+        gameState.roles[roleName] = false;
+        gameState.availableMonks += 1;
+        addLogEntry(`Monk relieved from ${getRoleName(roleName)} duties.`, 'info');
+    } else {
+        if (gameState.availableMonks > 0) {
+            gameState.roles[roleName] = true;
+            gameState.availableMonks -= 1;
+            addLogEntry(`Monk assigned as ${getRoleName(roleName)}.`, 'positive');
+        } else {
+            addLogEntry("No available monks for assignment!", 'negative');
+        }
+    }
+    updateDisplay();
+}
+
+// Automated activities for assigned roles
+function performAutomatedActivities() {
+    if (gameState.roles.noviceMaster && Math.random() < 0.1 && gameState.gold >= 60) {
+        gameState.gold -= 60;
+        gameState.monks += 1;
+        gameState.availableMonks += 1;
+        dailyUpkeep += 2;
+        addLogEntry("Novice Master recruited a new monk.", 'positive');
+    }
+    
+    if (gameState.roles.brewmaster && Math.random() < 0.3 && gameState.food >= 2 && gameState.hops >= 1) {
+        gameState.food -= 2;
+        gameState.hops -= 1;
+        const aleGained = 4 + gameState.breweryLevel;
+        gameState.ale += aleGained;
+        if (gameState.ale >= 5 && Math.random() < 0.6) {
+            gameState.ale -= 5;
+            gameState.gold += 18;
+            addLogEntry("Brewmaster brewed and sold ale.", 'positive');
+        }
+    }
+    
+    if (gameState.roles.prefect && Math.random() < 0.4) {
+        gameState.knowledge += 3 + gameState.abbeyLevel;
+        addLogEntry("Prefect conducted studies.", 'positive');
+    }
+    
+    if (gameState.roles.rector && Math.random() < 0.5) {
+        gameState.faith += 4 + gameState.abbeyLevel;
+        addLogEntry("Rector led prayers.", 'positive');
+    }
+    
+    if (gameState.roles.guestMaster && Math.random() < 0.2 && gameState.faith >= 20 && gameState.food >= 6) {
+        const goldGain = 20 + Math.floor(Math.random() * 15);
+        gameState.gold += goldGain;
+        gameState.food -= 6;
+        gameState.faith += 3;
+        addLogEntry(`Guest Master welcomed pilgrims for ${goldGain} Gold.`, 'positive');
+    }
+    
+    if (gameState.roles.hospitaler && Math.random() < 0.25 && gameState.seeds >= 2) {
+        gameState.seeds -= 2;
+        const foodGained = 8 + gameState.farmingLevel + gameState.abbeyLevel;
+        gameState.food += foodGained;
+        gameState.seeds += Math.floor(foodGained / 5);
+        addLogEntry(`Hospitaler tended crops, gained ${foodGained} Food.`, 'positive');
+    }
+}
+
+// Emergency relief functions
+function checkForEmergencyRelief() {
+    // Church Aid - when severely in debt
+    if (gameState.gold <= -100 && Math.random() < 0.3) {
+        gameState.gold += 75;
+        gameState.food += 20;
+        addLogEntry("A charitable church provided emergency aid!", 'positive');
+    }
+    
+    // Debt forgiveness - after being in debt for a while
+    if (gameState.gold < -50 && Math.random() < 0.15) {
+        const forgiveness = Math.floor(Math.abs(gameState.gold) * 0.4);
+        gameState.gold += forgiveness;
+        addLogEntry(`A benefactor partially forgave ${forgiveness} Gold of debt!`, 'positive');
+    }
+}
+
+function emergencyLabor() {
+    if (gameState.gold < 0 && gameState.availableMonks > 0) {
+        const workingMonks = Math.min(3, gameState.availableMonks);
+        const goldEarned = workingMonks * (5 + Math.floor(Math.random() * 5));
+        gameState.gold += goldEarned;
+        addLogEntry(`${workingMonks} monks worked in village, earned ${goldEarned} Gold.`, 'positive');
+        updateDisplay();
+    } else if (gameState.gold >= 0) {
+        addLogEntry("Cannot do emergency labor when not in debt!", 'negative');
+    } else {
+        addLogEntry("Need available monks for emergency labor!", 'negative');
+    }
+}
+
+function sellMonasteryBooks() {
+    if (gameState.knowledge >= 20) {
+        gameState.knowledge -= 20;
+        gameState.gold += 80;
+        addLogEntry("Sold rare manuscripts for 80 Gold.", 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough knowledge (need 20) to sell books!", 'negative');
+    }
+}
+
+function solicitDonations() {
+    if (gameState.faith >= 15) {
+        gameState.faith -= 15;
+        const goldGained = 40 + Math.floor(Math.random() * 30); // 40-70 Gold
+        gameState.gold += goldGained;
+        addLogEntry(`Solicited donations from faithful villagers, received ${goldGained} Gold.`, 'positive');
+        updateDisplay();
+    } else {
+        addLogEntry("Not enough faith (need 15) to solicit donations!", 'negative');
+    }
+}
+
+// Daily cycle
+setInterval(() => {
+    gameState.day++;
+    
+    if (gameState.day % 30 === 1 && gameState.day > 1) {
+        gameState.season = (gameState.season + 1) % 4;
+        addLogEntry(`${seasons[gameState.season]} has arrived!`, 'info');
+    }
+    
+    performAutomatedActivities();
+    
+    // Reduced upkeep when in severe debt (monks tighten belts)
+    let actualUpkeep = dailyUpkeep;
+    let actualFoodConsumption = Math.floor(gameState.monks / 3);
+    
+    if (gameState.gold < -50) {
+        actualUpkeep = Math.floor(dailyUpkeep * 0.7);
+        actualFoodConsumption = Math.floor(actualFoodConsumption * 0.6);
+    }
+    
+    gameState.gold -= actualUpkeep;
+    gameState.food -= actualFoodConsumption;
+    
+    // Check for emergency relief
+    checkForEmergencyRelief();
+    
+    if (gameState.gold < 0) addLogEntry("Warning: Abbey is in debt!", 'negative');
+    if (gameState.food <= 5) addLogEntry("Food supplies running low!", 'negative');
+    
+    if (Math.random() < 0.1) {
+        const events = [
+            () => { gameState.gold += 30; addLogEntry("A nobleman donated to the abbey!", 'positive'); },
+            () => { gameState.knowledge += 8; addLogEntry("Scholars shared knowledge.", 'positive'); },
+            () => { gameState.food = Math.max(0, gameState.food - 15); addLogEntry("Storm damaged crops.", 'negative'); },
+            () => { gameState.food += 12; addLogEntry("Villagers brought food offerings.", 'positive'); }
+        ];
+        events[Math.floor(Math.random() * events.length)]();
+    }
+    
+    updateDisplay();
+}, 8000);
+
+// Initialize
+updateDisplay();
+addLogEntry("The abbey bells ring, calling the monks to their duties...", 'info');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Small Business Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex: 1;
+            margin: 0 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .storefront-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .storefront-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+        }
+        
+        .square {
+            aspect-ratio: 1;
+            border: 2px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 5px;
+        }
+        
+        .square:hover {
+            border-color: #4CAF50;
+            transform: scale(1.05);
+        }
+        
+        .square.owned {
+            background: #4CAF50;
+            color: white;
+            border-color: #45a049;
+        }
+        
+        .square.available {
+            background: #e8f5e8;
+            border-color: #4CAF50;
+        }
+        
+        .business-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .product-list {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .product-item:last-child {
+            border-bottom: none;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .product-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .product-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #45a049;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+        }
+        
+        .btn-danger:hover {
+            background: #da190b;
+        }
+        
+        .btn-cheat {
+            background: #ff9800;
+        }
+        
+        .btn-cheat:hover {
+            background: #e68900;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            align-items: center;
+        }
+        
+        .input-group input, .input-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .turn-actions {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏪 Small Business Simulator</h1>
+        </div>
+        
+        <div class="game-stats">
+            <div class="stat">
+                <div class="stat-value" id="balance">$10,000</div>
+                <div class="stat-label">Bank Balance</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="turn">1</div>
+                <div class="stat-label">Turn</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="inventory">0</div>
+                <div class="stat-label">Total Inventory</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="revenue">$0</div>
+                <div class="stat-label">Last Turn Revenue</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="storefront-section">
+                <h2>📍 Choose Your Location</h2>
+                <p>Click on a square to rent it. Each location has different rent and foot traffic.</p>
+                <div class="storefront-grid" id="storefront-grid"></div>
+                <div id="location-info"></div>
+            </div>
+            
+            <div class="business-section">
+                <h2>🛍️ Manage Your Business</h2>
+                
+                <div class="turn-actions">
+                    <h3>Add Products</h3>
+                    <div class="input-group">
+                        <select id="product-select">
+                            <option value="">Choose a product...</option>
+                            <option value="Coffee">☕ Coffee</option>
+                            <option value="Donuts">🍩 Donuts</option>
+                            <option value="Books">📚 Books</option>
+                            <option value="Flowers">🌸 Flowers</option>
+                            <option value="Electronics">📱 Electronics</option>
+                            <option value="Clothing">👕 Clothing</option>
+                            <option value="Groceries">🥕 Groceries</option>
+                            <option value="custom">✏️ Custom Product</option>
+                        </select>
+                        <input type="text" id="custom-product" placeholder="Enter custom product name" style="display:none;">
+                        <button class="btn" onclick="addProduct()">Add Product</button>
+                    </div>
+                </div>
+                
+                <div class="product-list" id="product-list">
+                    <p style="text-align: center; color: #666;">No products yet. Add some products to start selling!</p>
+                </div>
+                
+                <div class="turn-actions">
+                    <button class="btn" onclick="processTurn()" id="process-turn" style="width: 100%; font-size: 1.1rem; padding: 12px;">🚀 Process Turn</button>
+                    <button class="btn btn-cheat" onclick="cheatMoney()" style="width: 100%; margin-top: 10px;">💰 Emergency Loan ($50,000)</button>
+                </div>
+                
+                <div id="messages"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            balance: 10000,
+            turn: 1,
+            ownedSquares: [],
+            products: [],
+            lastRevenue: 0
+        };
+
+        const squareData = [
+            { rent: 500, traffic: 50, name: "Corner Spot" },
+            { rent: 400, traffic: 45, name: "Main Street" },
+            { rent: 350, traffic: 40, name: "Side Street" },
+            { rent: 300, traffic: 35, name: "Back Alley" },
+            { rent: 600, traffic: 60, name: "Plaza Center" },
+            { rent: 450, traffic: 48, name: "Busy Corner" },
+            { rent: 380, traffic: 42, name: "Shop Row" },
+            { rent: 320, traffic: 38, name: "Quiet Lane" },
+            { rent: 280, traffic: 32, name: "Off Street" },
+            { rent: 550, traffic: 55, name: "High Traffic" },
+            { rent: 420, traffic: 46, name: "Popular Area" },
+            { rent: 360, traffic: 41, name: "Decent Spot" },
+            { rent: 310, traffic: 36, name: "Standard Loc" },
+            { rent: 270, traffic: 30, name: "Budget Zone" },
+            { rent: 500, traffic: 52, name: "Prime Real Estate" },
+            { rent: 400, traffic: 44, name: "Good Visibility" },
+            { rent: 340, traffic: 39, name: "Fair Location" },
+            { rent: 290, traffic: 34, name: "Modest Spot" },
+            { rent: 250, traffic: 28, name: "Economy Zone" },
+            { rent: 480, traffic: 50, name: "End Cap" },
+            { rent: 380, traffic: 43, name: "Mid Block" },
+            { rent: 330, traffic: 37, name: "Standard Unit" },
+            { rent: 280, traffic: 33, name: "Basic Space" },
+            { rent: 240, traffic: 26, name: "Starter Spot" },
+            { rent: 200, traffic: 22, name: "Lowest Rent" }
+        ];
+
+        const productEmojis = {
+            Coffee: "☕", Donuts: "🍩", Books: "📚", Flowers: "🌸",
+            Electronics: "📱", Clothing: "👕", Groceries: "🥕"
+        };
+
+        function initGame() {
+            createStorefrontGrid();
+            updateDisplay();
+        }
+
+        function createStorefrontGrid() {
+            const grid = document.getElementById('storefront-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 25; i++) {
+                const square = document.createElement('div');
+                square.className = 'square';
+                square.onclick = () => toggleSquare(i);
+                square.innerHTML = `
+                    <div style="font-weight: bold;">${squareData[i].name}</div>
+                    <div style="font-size: 0.7rem;">$${squareData[i].rent}/turn</div>
+                    <div style="font-size: 0.7rem;">${squareData[i].traffic} traffic</div>
+                `;
+                
+                if (gameState.ownedSquares.includes(i)) {
+                    square.classList.add('owned');
+                } else if (isAdjacent(i)) {
+                    square.classList.add('available');
+                }
+                
+                grid.appendChild(square);
+            }
+            updateLocationInfo();
+        }
+
+        function isAdjacent(index) {
+            if (gameState.ownedSquares.length === 0) return true;
+            
+            const row = Math.floor(index / 5);
+            const col = index % 5;
+            
+            for (let owned of gameState.ownedSquares) {
+                const ownedRow = Math.floor(owned / 5);
+                const ownedCol = owned % 5;
+                
+                if (Math.abs(row - ownedRow) <= 1 && Math.abs(col - ownedCol) <= 1) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function toggleSquare(index) {
+            if (gameState.ownedSquares.includes(index)) {
+                // Sell square (get half rent back)
+                const refund = Math.floor(squareData[index].rent * 0.5);
+                gameState.ownedSquares = gameState.ownedSquares.filter(i => i !== index);
+                gameState.balance += refund;
+                showMessage(`Sold ${squareData[index].name} for $${refund}`, 'success');
+            } else if (isAdjacent(index)) {
+                // Buy square
+                if (gameState.balance >= squareData[index].rent) {
+                    gameState.balance -= squareData[index].rent;
+                    gameState.ownedSquares.push(index);
+                    showMessage(`Rented ${squareData[index].name} for $${squareData[index].rent}`, 'success');
+                } else {
+                    showMessage('Insufficient funds to rent this location!', 'error');
+                }
+            } else {
+                showMessage('You can only rent adjacent squares!', 'error');
+            }
+            
+            createStorefrontGrid();
+            updateDisplay();
+        }
+
+        function updateLocationInfo() {
+            const info = document.getElementById('location-info');
+            if (gameState.ownedSquares.length > 0) {
+                const totalRent = gameState.ownedSquares.reduce((sum, i) => sum + squareData[i].rent, 0);
+                const totalTraffic = gameState.ownedSquares.reduce((sum, i) => sum + squareData[i].traffic, 0);
+                const capacity = gameState.ownedSquares.length * 100;
+                
+                info.innerHTML = `
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <h4>Your Locations (${gameState.ownedSquares.length} squares)</h4>
+                        <p><strong>Total Rent:</strong> $${totalRent}/turn</p>
+                        <p><strong>Combined Traffic:</strong> ${totalTraffic} customers/turn</p>
+                        <p><strong>Storage Capacity:</strong> ${capacity} items</p>
+                    </div>
+                `;
+            } else {
+                info.innerHTML = '<p style="text-align: center; color: #666; margin-top: 15px;">No locations rented yet</p>';
+            }
+        }
+
+        function addProduct() {
+            const select = document.getElementById('product-select');
+            const customInput = document.getElementById('custom-product');
+            
+            let productName = select.value;
+            if (productName === 'custom') {
+                productName = customInput.value.trim();
+                if (!productName) {
+                    showMessage('Please enter a custom product name!', 'error');
+                    return;
+                }
+            }
+            
+            if (!productName) {
+                showMessage('Please select a product!', 'error');
+                return;
+            }
+            
+            if (gameState.products.find(p => p.name === productName)) {
+                showMessage('Product already exists!', 'error');
+                return;
+            }
+            
+            const product = {
+                name: productName,
+                emoji: productEmojis[productName] || '📦',
+                price: Math.floor(Math.random() * 50) + 10, // $10-$60
+                materialCost: 0.15 + Math.random() * 0.15, // 15-30%
+                demand: Math.floor(Math.random() * 30) + 10, // 10-40
+                inventory: 0,
+                toBuy: 0
+            };
+            
+            gameState.products.push(product);
+            select.value = '';
+            customInput.value = '';
+            customInput.style.display = 'none';
+            
+            showMessage(`Added ${product.emoji} ${productName} - Price: $${product.price}, Demand: ${product.demand}`, 'success');
+            updateProductList();
+        }
+
+        function updateProductList() {
+            const list = document.getElementById('product-list');
+            
+            if (gameState.products.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #666;">No products yet. Add some products to start selling!</p>';
+                return;
+            }
+            
+            list.innerHTML = gameState.products.map((product, index) => `
+                <div class="product-item">
+                    <div class="product-info">
+                        <div class="product-name">${product.emoji} ${product.name}</div>
+                        <div class="product-details">
+                            Price: $${product.price} | Demand: ${product.demand} | Stock: ${product.inventory}
+                        </div>
+                    </div>
+                    <div class="product-controls">
+                        <input type="number" min="0" max="1000" value="${product.toBuy}" 
+                               onchange="updateToBuy(${index}, this.value)" style="width: 80px;">
+                        <button class="btn btn-danger" onclick="removeProduct(${index})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateToBuy(index, value) {
+            gameState.products[index].toBuy = Math.max(0, parseInt(value) || 0);
+            updateDisplay(); // Update button state when inventory changes
+        }
+
+        function removeProduct(index) {
+            const product = gameState.products[index];
+            gameState.products.splice(index, 1);
+            showMessage(`Removed ${product.emoji} ${product.name}`, 'info');
+            updateProductList();
+        }
+
+        function processTurn() {
+            console.log('Process turn called');
+            console.log('Owned squares:', gameState.ownedSquares.length);
+            console.log('Products:', gameState.products.length);
+            
+            if (gameState.ownedSquares.length === 0) {
+                showMessage('You need to rent at least one location first!', 'error');
+                return;
+            }
+            
+            if (gameState.products.length === 0) {
+                showMessage('You need to add at least one product first!', 'error');
+                return;
+            }
+            
+            const capacity = gameState.ownedSquares.length * 100;
+            const totalRent = gameState.ownedSquares.reduce((sum, i) => sum + squareData[i].rent, 0);
+            const totalTraffic = gameState.ownedSquares.reduce((sum, i) => sum + squareData[i].traffic, 0);
+            
+            // Calculate inventory purchases
+            let purchaseCost = 0;
+            let newInventory = 0;
+            
+            for (let product of gameState.products) {
+                const cost = product.toBuy * product.price * product.materialCost;
+                purchaseCost += cost;
+                newInventory += product.toBuy;
+            }
+            
+            const currentInventory = gameState.products.reduce((sum, p) => sum + p.inventory, 0);
+            
+            if (currentInventory + newInventory > capacity) {
+                showMessage(`Not enough storage capacity! You can only store ${capacity - currentInventory} more items.`, 'error');
+                return;
+            }
+            
+            if (purchaseCost > gameState.balance) {
+                showMessage(`Not enough money! Purchase cost: $${purchaseCost.toFixed(2)}`, 'error');
+                return;
+            }
+            
+            // Process purchases
+            gameState.balance -= purchaseCost;
+            for (let product of gameState.products) {
+                product.inventory += product.toBuy;
+                product.toBuy = 0;
+            }
+            
+            // Calculate sales
+            let totalRevenue = 0;
+            let salesReport = [];
+            
+            for (let product of gameState.products) {
+                if (product.inventory > 0) {
+                    const maxSales = Math.min(
+                        product.inventory,
+                        Math.floor(totalTraffic * (product.demand / 100) * (0.5 + Math.random() * 0.5))
+                    );
+                    
+                    const revenue = maxSales * product.price;
+                    totalRevenue += revenue;
+                    product.inventory -= maxSales;
+                    
+                    if (maxSales > 0) {
+                        salesReport.push(`${product.emoji} ${product.name}: Sold ${maxSales} for $${revenue}`);
+                    }
+                }
+            }
+            
+            // Calculate net revenue and add to balance
+            const netRevenue = totalRevenue - totalRent;
+            gameState.balance += netRevenue;
+            gameState.lastRevenue = netRevenue;
+            
+            // Next turn
+            gameState.turn++;
+            
+            // Randomize demand for next turn
+            for (let product of gameState.products) {
+                product.demand = Math.max(5, product.demand + Math.floor(Math.random() * 21) - 10); // ±10
+            }
+            
+            // Show results
+            let message = `Turn ${gameState.turn - 1} Results:\n`;
+            message += `Revenue: $${totalRevenue}\n`;
+            message += `Rent: $${totalRent}\n`;
+            message += `Net: $${netRevenue}\n\n`;
+            message += salesReport.join('\n');
+            
+            showMessage(message, netRevenue >= 0 ? 'success' : 'error');
+            
+            updateDisplay();
+            updateProductList();
+            updateLocationInfo();
+        }
+
+        function cheatMoney() {
+            gameState.balance += 50000;
+            showMessage('Emergency loan of $50,000 added to your account!', 'info');
+            updateDisplay();
+        }
+
+        function showMessage(text, type) {
+            const messages = document.getElementById('messages');
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            msg.style.whiteSpace = 'pre-line';
+            msg.textContent = text;
+            messages.appendChild(msg);
+            
+            // Remove old messages
+            while (messages.children.length > 3) {
+                messages.removeChild(messages.firstChild);
+            }
+            
+            // Scroll to bottom
+            msg.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateDisplay() {
+            document.getElementById('balance').textContent = `${gameState.balance.toLocaleString()}`;
+            document.getElementById('turn').textContent = gameState.turn;
+            document.getElementById('inventory').textContent = gameState.products.reduce((sum, p) => sum + p.inventory, 0);
+            document.getElementById('revenue').textContent = `${gameState.lastRevenue.toLocaleString()}`;
+            
+            // Check if player can afford current inventory purchases
+            let purchaseCost = 0;
+            for (let product of gameState.products) {
+                purchaseCost += product.toBuy * product.price * product.materialCost;
+            }
+            
+            // Enable/disable process button
+            const hasLocations = gameState.ownedSquares.length > 0;
+            const hasProducts = gameState.products.length > 0;
+            const canAfford = purchaseCost <= gameState.balance;
+            const canProcess = hasLocations && hasProducts && canAfford;
+            
+            const processBtn = document.getElementById('process-turn');
+            processBtn.disabled = !canProcess;
+            processBtn.style.opacity = canProcess ? '1' : '0.5';
+            processBtn.style.cursor = canProcess ? 'pointer' : 'not-allowed';
+            
+            // Show why button is disabled
+            if (!canProcess) {
+                if (!hasLocations) {
+                    processBtn.title = 'You need to rent at least one location first!';
+                } else if (!hasProducts) {
+                    processBtn.title = 'You need to add at least one product first!';
+                } else if (!canAfford) {
+                    processBtn.title = `Insufficient funds! Need ${purchaseCost.toFixed(2)}, have ${gameState.balance.toFixed(2)}`;
+                }
+            } else {
+                processBtn.title = 'Process this turn';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('product-select').onchange = function() {
+            const customInput = document.getElementById('custom-product');
+            customInput.style.display = this.value === 'custom' ? 'inline-block' : 'none';
+        };
+
+        // Initialize game
+        initGame();
+    </script>
+</body>
+</html>
