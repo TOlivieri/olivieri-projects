@@ -84,6 +84,16 @@ MEMORIALS = [
         'line': 'A Navy deep-sea diver in the Korean War, an artist known for his five-minute sketches, and Dot\u2019s husband of 65 years.',
     },
     {
+        'slug': 'dorothy-sepe',
+        'branch': 'Sepe family',
+        'name': 'Dorothy Marie \u201cDot\u201d Sepe',
+        'years': '1933 \u2013 2018',
+        'photo': '/assets/dorothy-sepe.webp',
+        'pos': 'center 30%',
+        'alt': 'Dorothy \u201cDot\u201d Sepe',
+        'line': 'Born in Ithaca, she taught art in the Webster Groves schools for 15 years, raised seven sons with Tom, and drew pastel portraits of her grandchildren.',
+    },
+    {
         'slug': 'vincent-olivieri',
         'branch': 'Olivieri family',
         'name': 'Vincent J. \u201cJimmy\u201d Olivieri',
@@ -254,7 +264,7 @@ thomas = """<article class="obit">
       <p>Tom served in the U.S. Navy, rising to the rank of lieutenant. He was a hard-hat deep-sea diver and served on minesweeping duty during the Korean War.</p>
 
       <h2>Family and work</h2>
-      <p>He married Dorothy &ldquo;Dot&rdquo; Seymour, and they shared 65 years together. Tom began his career at the insurance company MONY, and in 1960 he and Dot moved to St. Louis with their four young sons; three more boys followed. He later sold property at Lake Perry in Perryville, Missouri, and eventually retired from Clayton Brokerage.</p>
+      <p>He married <a href="/memoriam/dorothy-sepe/">Dorothy &ldquo;Dot&rdquo; Seymour</a>, and they shared 65 years together. Tom began his career at the insurance company MONY, and in 1960 he and Dot moved to St. Louis with their four young sons; three more boys followed. He later sold property at Lake Perry in Perryville, Missouri, and eventually retired from Clayton Brokerage.</p>
 
       <h2>Community and faith</h2>
       <p>Tom was a fixture of the Webster Groves community. He volunteered with the Cub Scouts and Boy Scouts, belonged to the Order of the Arrow, served as PTA president at Edgar Road School, and sat on several local planning committees. He was a long-time parishioner of Annunciation Church.</p>
@@ -275,6 +285,44 @@ thomas = """<article class="obit">
 
 (OUT / 'memoriam' / 'thomas-sepe').mkdir(parents=True, exist_ok=True)
 (OUT / 'memoriam' / 'thomas-sepe' / 'index.html').write_text(page('Thomas Francis \u201cTom\u201d Sepe (1930\u20132024) \u2013 The Olivieri Family', 'Remembering Thomas Francis \u201cTom\u201d Sepe, 1930\u20132024: Navy diver, artist and father of seven.', thomas, 'memoriam', '/memoriam/thomas-sepe/'))
+dorothy = """<article class="obit">
+  <div class="wrap narrow">
+    <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
+    <header class="obit-head">
+      <img class="obit-photo" src="/assets/dorothy-sepe.webp" alt="Dorothy &ldquo;Dot&rdquo; Sepe" width="240" height="240" style="object-position: center 30%">
+      <div>
+        <h1>Dorothy Marie &ldquo;Dot&rdquo; Sepe</h1>
+        <p class="obit-maiden">n&eacute;e Seymour</p>
+        <p class="obit-dates">April 8, 1933 &ndash; January 16, 2018</p>
+        <p class="branch">Sepe family</p>
+      </div>
+    </header>
+    <div class="obit-body">
+      <p>Dorothy Marie Seymour, known to everyone as Dot, was born on April 8, 1933, in Ithaca, New York, to Ralph and Blanche Seymour. She died at home on January 16, 2018, after a long illness, at the age of 84.</p>
+
+      <h2>Tom and the boys</h2>
+      <p>Dot met <a href="/memoriam/thomas-sepe/">Tom Sepe</a> while both were students at Buffalo State Teachers College, and they went on to share 65 years of marriage. In 1958 the family moved from Ithaca to Webster Groves, Missouri, where Dot and Tom raised their seven sons and made their home for decades. She spent her last three years at the Villas at Bethesda in Kirkwood.</p>
+      <p>She loved her sons and her daughters-in-law dearly, and she raised her boys to live by the Golden Rule.</p>
+
+      <h2>Teacher</h2>
+      <p>Dot earned her bachelor&rsquo;s and master&rsquo;s degrees at Webster University and spent 15 years teaching in the Webster Groves School District. She began as a traveling art teacher at Edgar Road and Clark elementary schools, then taught at Plymouth Junior High and finally at Bristol Elementary, retiring in 1993.</p>
+
+      <h2>The things she loved</h2>
+      <p>Dot grew cut-flower gardens and was a gifted seamstress who sewed her own wedding dress on a vintage Singer. She drew large pastel portraits of her grandchildren. She enjoyed her book club, her teachers&rsquo; sorority, and walks and get-togethers with friends, along with Neil Diamond&rsquo;s music and episodes of <i>Murder, She Wrote</i>.</p>
+
+      <h2>Family</h2>
+      <p>Dot was survived by her husband, Tom; her sons Michael (Patty), Jim (Teri), Scot (Jean), Peter (Holly), Jayson (Karen), Kelly (Kim) and Paul (Susan); 23 grandchildren; 9 great-grandchildren; her brother, Ralph N. Seymour; and her sister, Janet Rochow.</p>
+
+      <h2>Services</h2>
+      <p>Visitation was held January 25, 2018, at Kutis Funeral Home in Affton, and her funeral Mass was celebrated the next morning at Annunciation Catholic Church. She was laid to rest privately at Jefferson Barracks National Cemetery. The family asked that memorial gifts be made to the Alzheimer&rsquo;s Association.</p>
+
+      <p class="note">This remembrance was written for our family site from her obituary. The original obituary was published by the <a href="https://www.timesnewspapers.com/webster-kirkwoodtimes/obituaries/dorothy-marie-sepe/article_5cf6f0ac-d63f-11e8-a37b-a70ab317340b.html">Webster-Kirkwood Times</a>.</p>
+    </div>
+  </div>
+</article>"""
+
+(OUT / 'memoriam' / 'dorothy-sepe').mkdir(parents=True, exist_ok=True)
+(OUT / 'memoriam' / 'dorothy-sepe' / 'index.html').write_text(page('Dorothy Marie \u201cDot\u201d Sepe (1933\u20132018) \u2013 The Olivieri Family', 'Remembering Dorothy Marie \u201cDot\u201d Sepe (n\u00e9e Seymour) of Ithaca, New York, and Webster Groves, Missouri, 1933\u20132018.', dorothy, 'memoriam', '/memoriam/dorothy-sepe/'))
 (OUT / 'index.html').write_text(page('The Olivieri Family', 'A gathering place for the Olivieri family: remembering those we have lost and sharing family news.', home, 'home', '/'))
 (OUT / 'memoriam' / 'index.html').write_text(page('In Memoriam \u2013 The Olivieri Family', 'Remembering members of the Olivieri family.', memoriam, 'memoriam', '/memoriam/'))
 (OUT / 'memoriam' / 'vincent-olivieri' / 'index.html').write_text(page('Vincent J. \u201cJimmy\u201d Olivieri (1932\u20132017) \u2013 The Olivieri Family', 'Remembering Vincent J. \u201cJimmy\u201d Olivieri of Brooklyn, New York, 1932\u20132017.', vincent, 'memoriam', '/memoriam/vincent-olivieri/'))
