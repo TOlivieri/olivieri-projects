@@ -56,6 +56,14 @@ def page(title, description, body, current='', canonical='/'):
 
 MEMORIALS = [
     {
+        'slug': 'vinnie-olivieri',
+        'name': 'Vincent James \u201cVinnie\u201d Olivieri',
+        'years': '1956 \u2013 2025',
+        'photo': '/assets/vinnie-olivieri.webp',
+        'alt': 'Vincent \u201cVinnie\u201d Olivieri',
+        'line': 'Born in Brooklyn, he found his true calling behind the bar, where his sense of humor and quick wit turned strangers into friends.',
+    },
+    {
         'slug': 'mary-olivieri',
         'name': 'Mary Louise Olivieri',
         'years': '1934 \u2013 2025',
@@ -173,7 +181,7 @@ mary = """<article class="obit">
 
       <h2>Family</h2>
       <p>Mary was preceded in death by her husband, Jimmy; her infant son, James; her parents, Louis and Mildred Morelli; and her brothers, Ralph and Louis Morelli.</p>
-      <p>She is survived by her sister, Mildred; her brother-in-law, Vincent; her children, Vincent, John, Christine and Laura, and Laura&rsquo;s husband, Greg; her grandson, Timothy; her great-grandchild, Eliyana; and Kyle, her grandchild by heart.</p>
+      <p>She is survived by her sister, Mildred; her brother-in-law, Vincent; her children, <a href="/memoriam/vinnie-olivieri/">Vincent</a>, John, Christine and Laura, and Laura&rsquo;s husband, Greg; her grandson, Timothy; her great-grandchild, Eliyana; and Kyle, her grandchild by heart.</p>
 
       <h2>Celebration of life</h2>
       <p>Family and friends gathered to celebrate her life on April 26, 2025, at Hillsboro Memorial Funeral Home in Brandon, Florida.</p>
@@ -186,6 +194,31 @@ mary = """<article class="obit">
 
 (OUT / 'memoriam' / 'mary-olivieri').mkdir(parents=True, exist_ok=True)
 (OUT / 'memoriam' / 'mary-olivieri' / 'index.html').write_text(page('Mary Louise Olivieri (1934\u20132025) \u2013 The Olivieri Family', 'Remembering Mary Louise Olivieri (n\u00e9e Morelli) of Brooklyn, New York, 1934\u20132025.', mary, 'memoriam', '/memoriam/mary-olivieri/'))
+vinnie = """<article class="obit">
+  <div class="wrap narrow">
+    <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
+    <header class="obit-head">
+      <img class="obit-photo" src="/assets/vinnie-olivieri.webp" alt="Vincent &ldquo;Vinnie&rdquo; Olivieri" width="240" height="240" style="object-position: center 25%">
+      <div>
+        <h1>Vincent James &ldquo;Vinnie&rdquo; Olivieri</h1>
+        <p class="obit-dates">December 28, 1956 &ndash; May 21, 2025</p>
+      </div>
+    </header>
+    <div class="obit-body">
+      <p>Vincent James &ldquo;Vinnie&rdquo; Olivieri died unexpectedly on Wednesday, May 21, 2025, in Valrico, FL, at the age of 68.</p>
+      <p>Vinnie is survived by his siblings Christine, John, and Laura and her husband Greg (Tampa, FL); his son, Timothy of Dryden, NY; and his granddaughter, Eliyana of Ithaca, NY. He was preceded in death by his parents, <a href="/memoriam/vincent-olivieri/">Vincent</a> and <a href="/memoriam/mary-olivieri/">Mary</a> Olivieri, and his brother, James.</p>
+      <p>Vinnie was born on December 28, 1956, in Brooklyn, NY, to Vincent and Mary (n&eacute;e Morelli) Olivieri. After graduating from high school he briefly pursued a brief career with the New York City Board of Education and then in harness racing. He later discovered his true calling behind the bar, where his sense of humor, quick wit, and unmatched ability to connect with people made him a natural. After relocating to Florida, he embraced the sunshine, beach life, trivia nights, and the simple joy of talking with people and making them laugh.</p>
+      <p>Vinnie had a way of turning strangers into friends. He loved the beach, good food, good laughs, the New York Mets and lively conversation more than just about anything. He wasn&rsquo;t one for pretense. He valued kindness, laughter, and the moments that brought people together.</p>
+      <p>A celebration of Vinnie&rsquo;s life will be held on Saturday June 7 at the Strawberry Ridge Clubhouse 3419 SR 60 Valrico, FL 33594 from 1pm - 4pm. The family would like to give special thanks to everyone who has expressed their support and love and the first responders of Hillsborough County Fire Rescue.</p>
+      <p>In lieu of flowers, the family suggests honoring Vinnie&rsquo;s memory in a way he would have appreciated: buy yourself something that brings you joy, tip your server like a legend, or support your favorite cause.</p>
+
+      <p class="note">This obituary was also published by <a href="https://www.dignitymemorial.com/obituaries/brandon-fl/vincent-olivieri-12387454">Dignity Memorial</a>.</p>
+    </div>
+  </div>
+</article>"""
+
+(OUT / 'memoriam' / 'vinnie-olivieri').mkdir(parents=True, exist_ok=True)
+(OUT / 'memoriam' / 'vinnie-olivieri' / 'index.html').write_text(page('Vincent James \u201cVinnie\u201d Olivieri (1956\u20132025) \u2013 The Olivieri Family', 'Remembering Vincent James \u201cVinnie\u201d Olivieri of Brooklyn, New York, 1956\u20132025.', vinnie, 'memoriam', '/memoriam/vinnie-olivieri/'))
 (OUT / 'index.html').write_text(page('The Olivieri Family', 'A gathering place for the Olivieri family: remembering those we have lost and sharing family news.', home, 'home', '/'))
 (OUT / 'memoriam' / 'index.html').write_text(page('In Memoriam \u2013 The Olivieri Family', 'Remembering members of the Olivieri family.', memoriam, 'memoriam', '/memoriam/'))
 (OUT / 'memoriam' / 'vincent-olivieri' / 'index.html').write_text(page('Vincent J. \u201cJimmy\u201d Olivieri (1932\u20132017) \u2013 The Olivieri Family', 'Remembering Vincent J. \u201cJimmy\u201d Olivieri of Brooklyn, New York, 1932\u20132017.', vincent, 'memoriam', '/memoriam/vincent-olivieri/'))
