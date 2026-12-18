@@ -56,6 +56,15 @@ def page(title, description, body, current='', canonical='/'):
 
 MEMORIALS = [
     {
+        'slug': 'mary-olivieri',
+        'name': 'Mary Louise Olivieri',
+        'years': '1934 \u2013 2025',
+        'photo': None,
+        'initials': 'MO',
+        'alt': 'Mary Louise Olivieri',
+        'line': 'Born in Brooklyn, she married her childhood sweetheart Jimmy in 1954 and devoted herself to raising their family. She is remembered for her smile, her grace and her gentle wisdom.',
+    },
+    {
         'slug': 'vincent-olivieri',
         'name': 'Vincent J. \u201cJimmy\u201d Olivieri',
         'years': '1932 \u2013 2017',
@@ -68,7 +77,7 @@ MEMORIALS = [
 
 def card(m):
     return f"""      <article class="card">
-        <img src="{m['photo']}" alt="{m['alt']}" width="600" height="450" loading="lazy">
+        {f'<img src="{m["photo"]}" alt="{m["alt"]}" width="600" height="450" loading="lazy">' if m.get('photo') else f'<div class="monogram" aria-hidden="true">{m["initials"]}</div>'}
         <h3><a href="/memoriam/{m['slug']}/">{m['name']}</a></h3>
         <p class="years">{m['years']}</p>
         <p>{m['line']}</p>
@@ -131,7 +140,7 @@ vincent = """<article class="obit">
       <p>During the Korean War, Jimmy served as a sergeant in a U.S. Army infantry division and spent ten months in combat in North Korea.</p>
 
       <h2>Family</h2>
-      <p>In 1954 he married Mary Morelli, his childhood sweetheart. They shared 63 years of marriage. He was survived by Mary, their four children, a son-in-law, a grandchild and a great-grandchild.</p>
+      <p>In 1954 he married <a href="/memoriam/mary-olivieri/">Mary Morelli</a>, his childhood sweetheart. They shared 63 years of marriage. He was survived by Mary, their four children, a son-in-law, a grandchild and a great-grandchild.</p>
 
       <h2>Work</h2>
       <p>For many years Jimmy worked as a custodial engineer for the New York City Board of Education.</p>
@@ -145,6 +154,39 @@ vincent = """<article class="obit">
   </div>
 </article>"""
 
+mary = """<article class="obit">
+  <div class="wrap narrow">
+    <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
+    <header class="obit-head">
+      <div class="obit-photo monogram-photo" aria-hidden="true">MO</div>
+      <div>
+        <h1>Mary Louise Olivieri</h1>
+        <p class="obit-maiden">n&eacute;e Morelli</p>
+        <p class="obit-dates">March 18, 1934 &ndash; March 21, 2025</p>
+      </div>
+    </header>
+    <div class="obit-body">
+      <p>Mary Louise Olivieri was born on March 18, 1934, in Brooklyn, New York, the daughter of Louis and Mildred Morelli. She died peacefully at home in Seffner, Florida, on March 21, 2025, at the age of 91.</p>
+
+      <h2>A life together</h2>
+      <p>In 1954 Mary married her childhood sweetheart, <a href="/memoriam/vincent-olivieri/">Vincent &ldquo;Jimmy&rdquo; Olivieri</a>. They shared 62 years of marriage, and she gave herself wholeheartedly to raising their family.</p>
+      <p>Those who knew her remember her smile, her grace and her joy, the gratitude and love she showed everyone around her, and her wise, gentle spirit. Her laughter filled the rooms she was in.</p>
+
+      <h2>Family</h2>
+      <p>Mary was preceded in death by her husband, Jimmy; her infant son, James; her parents, Louis and Mildred Morelli; and her brothers, Ralph and Louis Morelli.</p>
+      <p>She is survived by her sister, Mildred; her brother-in-law, Vincent; her children, Vincent, John, Christine and Laura, and Laura&rsquo;s husband, Greg; her grandson, Timothy; her great-grandchild, Eliyana; and Kyle, her grandchild by heart.</p>
+
+      <h2>Celebration of life</h2>
+      <p>Family and friends gathered to celebrate her life on April 26, 2025, at Hillsboro Memorial Funeral Home in Brandon, Florida.</p>
+      <p>In place of flowers, the family asked that gifts be made in her memory to the Ronald McDonald House in Tampa. They are deeply grateful to her caregiver, Jenna Coronado, and to the Sapphire Team at Lifepath Hospice for their care.</p>
+
+      <p class="note">The original obituary was published by <a href="https://www.dignitymemorial.com/obituaries/brandon-fl/mary-olivieri-12295477">Dignity Memorial</a>.</p>
+    </div>
+  </div>
+</article>"""
+
+(OUT / 'memoriam' / 'mary-olivieri').mkdir(parents=True, exist_ok=True)
+(OUT / 'memoriam' / 'mary-olivieri' / 'index.html').write_text(page('Mary Louise Olivieri (1934\u20132025) \u2013 The Olivieri Family', 'Remembering Mary Louise Olivieri (n\u00e9e Morelli) of Brooklyn, New York, 1934\u20132025.', mary, 'memoriam', '/memoriam/mary-olivieri/'))
 (OUT / 'index.html').write_text(page('The Olivieri Family', 'A gathering place for the Olivieri family: remembering those we have lost and sharing family news.', home, 'home', '/'))
 (OUT / 'memoriam' / 'index.html').write_text(page('In Memoriam \u2013 The Olivieri Family', 'Remembering members of the Olivieri family.', memoriam, 'memoriam', '/memoriam/'))
 (OUT / 'memoriam' / 'vincent-olivieri' / 'index.html').write_text(page('Vincent J. \u201cJimmy\u201d Olivieri (1932\u20132017) \u2013 The Olivieri Family', 'Remembering Vincent J. \u201cJimmy\u201d Olivieri of Brooklyn, New York, 1932\u20132017.', vincent, 'memoriam', '/memoriam/vincent-olivieri/'))
