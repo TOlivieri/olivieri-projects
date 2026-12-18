@@ -166,11 +166,11 @@ mary = """<article class="obit">
       </div>
     </header>
     <div class="obit-body">
-      <p>Mary Louise Olivieri was born on March 18, 1934, in Brooklyn, New York, the daughter of Louis and Mildred Morelli. She died peacefully at home in Seffner, Florida, on March 21, 2025, at the age of 91.</p>
+      <p>Mary Louise Olivieri was born on March 18, 1934, in Brooklyn, New York, the daughter of Louis and Mildred Morelli. She died at home in Seffner, Florida, on March 21, 2025, at the age of 91.</p>
 
       <h2>A life together</h2>
       <p>In 1954 Mary married her childhood sweetheart, <a href="/memoriam/vincent-olivieri/">Vincent &ldquo;Jimmy&rdquo; Olivieri</a>. They shared 62 years of marriage, and she gave herself wholeheartedly to raising their family.</p>
-      <p>Those who knew her remember her smile, her grace and her joy, the gratitude and love she showed everyone around her, and her wise, gentle spirit. Her laughter filled the rooms she was in.</p>
+      <p>Those who knew her remember her smile, her grace and her joy, the gratitude and love she showed, her wise, gentle spirit, and her laughter.</p>
 
       <h2>Family</h2>
       <p>Mary was preceded in death by her husband, Jimmy; her infant son, James; her parents, Louis and Mildred Morelli; and her brothers, Ralph and Louis Morelli.</p>
