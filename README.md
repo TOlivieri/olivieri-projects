@@ -6,16 +6,15 @@ Everything in `site/` is deployed to `public_html/Projects/` on the web server
 (so `site/LineworkChartBuilder.html` is served at
 https://olivieri.me/Projects/LineworkChartBuilder.html).
 
-## Updating the live site
+## Updating the live sites
 
-1. Commit and push changes to `main`.
-2. In cPanel, open **Git Version Control**, choose **Manage** on this repository,
-   then on the **Pull or Deploy** tab click **Update from Remote** and then
-   **Deploy HEAD Commit**.
+Push changes to `main`. A cron job on the server runs `~/deploy-projects.sh`
+every 10 minutes: when there is a new commit it copies `site/` into
+`public_html/Projects/` and `olivierifamily/` into the olivierifamily.com
+folder. Each run is logged in `~/deploy-projects.log`.
 
 Deploying copies files in; it never deletes anything already on the server.
-To remove a project, delete it from the repo and from the server's
-`public_html/Projects` folder.
+To remove a page, delete it from the repo and from the server.
 
 ## olivierifamily.com
 

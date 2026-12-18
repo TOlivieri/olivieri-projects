@@ -1,5 +1,0 @@
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=/home/olivqipe/public_html/Projects/
-    - /bin/cp -R site/. $DEPLOYPATH
