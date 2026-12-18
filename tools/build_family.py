@@ -59,8 +59,7 @@ MEMORIALS = [
         'slug': 'mary-olivieri',
         'name': 'Mary Louise Olivieri',
         'years': '1934 \u2013 2025',
-        'photo': None,
-        'initials': 'MO',
+        'photo': '/assets/mary-olivieri.webp',
         'alt': 'Mary Louise Olivieri',
         'line': 'Born in Brooklyn, she married her childhood sweetheart Jimmy in 1954 and devoted herself to raising their family. She is remembered for her smile, her grace and her gentle wisdom.',
     },
@@ -158,7 +157,7 @@ mary = """<article class="obit">
   <div class="wrap narrow">
     <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
     <header class="obit-head">
-      <div class="obit-photo monogram-photo" aria-hidden="true">MO</div>
+      <img class="obit-photo" src="/assets/mary-olivieri.webp" alt="Mary Louise Olivieri" width="240" height="240" style="object-position: center 30%">
       <div>
         <h1>Mary Louise Olivieri</h1>
         <p class="obit-maiden">n&eacute;e Morelli</p>
@@ -169,7 +168,7 @@ mary = """<article class="obit">
       <p>Mary Louise Olivieri was born on March 18, 1934, in Brooklyn, New York, the daughter of Louis and Mildred Morelli. She died at home in Seffner, Florida, on March 21, 2025, at the age of 91.</p>
 
       <h2>A life together</h2>
-      <p>In 1954 Mary married her childhood sweetheart, <a href="/memoriam/vincent-olivieri/">Vincent &ldquo;Jimmy&rdquo; Olivieri</a>. They shared 62 years of marriage, and she gave herself wholeheartedly to raising their family.</p>
+      <p>In 1954 Mary married her childhood sweetheart, <a href="/memoriam/vincent-olivieri/">Vincent &ldquo;Jimmy&rdquo; Olivieri</a>. They shared 63 years of marriage, and she gave herself wholeheartedly to raising their family.</p>
       <p>Those who knew her remember her smile, her grace and her joy, the gratitude and love she showed, her wise, gentle spirit, and her laughter.</p>
 
       <h2>Family</h2>
