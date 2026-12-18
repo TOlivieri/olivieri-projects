@@ -1,0 +1,151 @@
+"""Builds the static pages for olivierifamily.com into olivieri-projects/olivierifamily/."""
+from pathlib import Path
+
+OUT = Path('/home/claude/olivieri-projects/olivierifamily')
+
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;family=Nunito+Sans:wght@400;700&amp;display=swap">')
+
+
+def page(title, description, body, current='', canonical='/'):
+    nav = [('/', 'Home', 'home'), ('/memoriam/', 'In Memoriam', 'memoriam')]
+    nav_html = '\n        '.join(
+        f'<a href="{href}"{" aria-current=\"page\"" if key == current else ""}>{label}</a>'
+        for href, label, key in nav)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="https://olivierifamily.com{canonical}">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="https://olivierifamily.com/assets/plate.webp">
+{FONTS}
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="tiles" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">The Olivieri Family</a>
+    <nav class="nav" aria-label="Main">
+        {nav_html}
+    </nav>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>The Olivieri Family</p>
+    <a href="/webmail">Family email (webmail)</a>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+MEMORIALS = [
+    {
+        'slug': 'vincent-olivieri',
+        'name': 'Vincent J. \u201cJimmy\u201d Olivieri',
+        'years': '1932 \u2013 2017',
+        'photo': '/assets/vincent-olivieri-600.webp',
+        'alt': 'Vincent \u201cJimmy\u201d Olivieri',
+        'line': 'Born in Brooklyn and raised in the family grocery store, he served as an Army infantry sergeant in Korea and was married to Mary for 63 years.',
+    },
+]
+
+
+def card(m):
+    return f"""      <article class="card">
+        <img src="{m['photo']}" alt="{m['alt']}" width="600" height="450" loading="lazy">
+        <h3><a href="/memoriam/{m['slug']}/">{m['name']}</a></h3>
+        <p class="years">{m['years']}</p>
+        <p>{m['line']}</p>
+        <a class="read" href="/memoriam/{m['slug']}/">Read obituary</a>
+      </article>"""
+
+
+cards = '\n'.join(card(m) for m in MEMORIALS)
+
+home = f"""<section class="hero">
+  <div class="wrap">
+    <div class="hero-panel">
+      <div class="hero-text">
+        <p class="eyebrow">La famiglia</p>
+        <h1>The Olivieri Family</h1>
+        <p class="lede">A gathering place for our family: to remember those we have lost and share the news that matters.</p>
+      </div>
+      <img class="plate" src="/assets/plate.webp" alt="A majolica plate painted with an olive branch" width="360" height="360">
+    </div>
+  </div>
+</section>
+<section class="section" aria-labelledby="memoriam-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="memoriam-h">In Memoriam</h2>
+      <a class="more" href="/memoriam/">All memorials</a>
+    </div>
+    <div class="cards">
+{cards}
+    </div>
+  </div>
+</section>"""
+
+memoriam = f"""<section class="section" style="padding-top: 40px">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="serif" style="margin: 0; font-size: 48px; color: var(--blue); line-height: 1.1">In Memoriam</h1>
+    </div>
+    <p style="margin: 0 0 36px; max-width: 640px; color: var(--muted)">Remembering the members of our family who have gone before us.</p>
+    <div class="cards">
+{cards}
+    </div>
+  </div>
+</section>"""
+
+vincent = """<article class="obit">
+  <div class="wrap narrow">
+    <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
+    <header class="obit-head">
+      <img class="obit-photo" src="/assets/vincent-olivieri.webp" alt="Vincent &ldquo;Jimmy&rdquo; Olivieri" width="240" height="240">
+      <div>
+        <h1>Vincent J. &ldquo;Jimmy&rdquo; Olivieri</h1>
+        <p class="obit-dates">January 1, 1932 &ndash; May 4, 2017</p>
+      </div>
+    </header>
+    <div class="obit-body">
+      <p>Vincent J. Olivieri, known as Jimmy, was born on New Year&rsquo;s Day 1932 in Brooklyn, New York, to Teresa and Massamino Olivieri. He grew up working alongside his family in their grocery store, starting when he was still a young boy.</p>
+
+      <h2>Service</h2>
+      <p>During the Korean War, Jimmy served as a sergeant in a U.S. Army infantry division and spent ten months in combat in North Korea.</p>
+
+      <h2>Family</h2>
+      <p>In 1954 he married Mary Morelli, his childhood sweetheart. They shared 63 years of marriage. He was survived by Mary, their four children, a son-in-law, a grandchild and a great-grandchild.</p>
+
+      <h2>Work</h2>
+      <p>For many years Jimmy worked as a custodial engineer for the New York City Board of Education.</p>
+
+      <h2>Services</h2>
+      <p>Friends and family gathered for a visitation on May 8, 2017, at Memorial Park Funeral Home in St. Petersburg, Florida, and for a celebration of his life on May 13, 2017, at Christian Family Church in Tampa.</p>
+      <p>The family asked that, in place of flowers, gifts be made in his memory to St. Jude Children&rsquo;s Research Hospital. They also gave thanks for the care and support of Suncoast Hospice, Bayfront Health and Christian Family Church.</p>
+
+      <p class="note">This remembrance was written for our family site from his obituary. The original obituary was published by <a href="https://www.memorialparkfuneralhome.com/obituaries/vincent-olivieri-2/obituary">Memorial Park Funeral Home</a>.</p>
+    </div>
+  </div>
+</article>"""
+
+(OUT / 'index.html').write_text(page('The Olivieri Family', 'A gathering place for the Olivieri family: remembering those we have lost and sharing family news.', home, 'home', '/'))
+(OUT / 'memoriam' / 'index.html').write_text(page('In Memoriam \u2013 The Olivieri Family', 'Remembering members of the Olivieri family.', memoriam, 'memoriam', '/memoriam/'))
+(OUT / 'memoriam' / 'vincent-olivieri' / 'index.html').write_text(page('Vincent J. \u201cJimmy\u201d Olivieri (1932\u20132017) \u2013 The Olivieri Family', 'Remembering Vincent J. \u201cJimmy\u201d Olivieri of Brooklyn, New York, 1932\u20132017.', vincent, 'memoriam', '/memoriam/vincent-olivieri/'))
+print('built')
