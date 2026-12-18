@@ -27,7 +27,7 @@ def page(title, description, body, current='', canonical='/'):
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="https://olivierifamily.com/assets/plate.webp">
 {FONTS}
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
