@@ -27,7 +27,7 @@ def page(title, description, body, current='', canonical='/'):
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="https://olivierifamily.com/assets/plate.webp">
 {FONTS}
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -57,6 +57,7 @@ def page(title, description, body, current='', canonical='/'):
 MEMORIALS = [
     {
         'slug': 'vinnie-olivieri',
+        'branch': 'Olivieri family',
         'name': 'Vincent James \u201cVinnie\u201d Olivieri',
         'years': '1956 \u2013 2025',
         'photo': '/assets/vinnie-olivieri.webp',
@@ -65,6 +66,7 @@ MEMORIALS = [
     },
     {
         'slug': 'mary-olivieri',
+        'branch': 'Olivieri family',
         'name': 'Mary Louise Olivieri',
         'years': '1934 \u2013 2025',
         'photo': '/assets/mary-olivieri.webp',
@@ -72,7 +74,18 @@ MEMORIALS = [
         'line': 'Born in Brooklyn, she married her childhood sweetheart Jimmy in 1954 and devoted herself to raising their family. She is remembered for her smile, her grace and her gentle wisdom.',
     },
     {
+        'slug': 'thomas-sepe',
+        'branch': 'Sepe family',
+        'name': 'Thomas Francis \u201cTom\u201d Sepe',
+        'years': '1930 \u2013 2024',
+        'photo': '/assets/thomas-sepe.webp',
+        'pos': 'center 38%',
+        'alt': 'Thomas \u201cTom\u201d Sepe in his Navy officer\u2019s uniform',
+        'line': 'A Navy deep-sea diver in the Korean War, an artist known for his five-minute sketches, and Dot\u2019s husband of 65 years.',
+    },
+    {
         'slug': 'vincent-olivieri',
+        'branch': 'Olivieri family',
         'name': 'Vincent J. \u201cJimmy\u201d Olivieri',
         'years': '1932 \u2013 2017',
         'photo': '/assets/vincent-olivieri-600.webp',
@@ -84,9 +97,10 @@ MEMORIALS = [
 
 def card(m):
     return f"""      <article class="card">
-        {f'<img src="{m["photo"]}" alt="{m["alt"]}" width="600" height="450" loading="lazy">' if m.get('photo') else f'<div class="monogram" aria-hidden="true">{m["initials"]}</div>'}
+        {f'<img src="{m["photo"]}" alt="{m["alt"]}" width="600" height="450" loading="lazy"{(' style="object-position: ' + m['pos'] + '"') if m.get('pos') else ''}>' if m.get('photo') else f'<div class="monogram" aria-hidden="true">{m["initials"]}</div>'}
         <h3><a href="/memoriam/{m['slug']}/">{m['name']}</a></h3>
         <p class="years">{m['years']}</p>
+        <p class="branch">{m['branch']}</p>
         <p>{m['line']}</p>
         <a class="read" href="/memoriam/{m['slug']}/">Read obituary</a>
       </article>"""
@@ -123,7 +137,7 @@ memoriam = f"""<section class="section" style="padding-top: 40px">
     <div class="section-head">
       <h1 class="serif" style="margin: 0; font-size: 48px; color: var(--blue); line-height: 1.1">In Memoriam</h1>
     </div>
-    <p style="margin: 0 0 36px; max-width: 640px; color: var(--muted)">Remembering the members of our family who have gone before us.</p>
+    <p style="margin: 0 0 36px; max-width: 640px; color: var(--muted)">Remembering the Olivieri family and the families joined to ours.</p>
     <div class="cards">
 {cards}
     </div>
@@ -138,6 +152,7 @@ vincent = """<article class="obit">
       <div>
         <h1>Vincent J. &ldquo;Jimmy&rdquo; Olivieri</h1>
         <p class="obit-dates">January 1, 1932 &ndash; May 4, 2017</p>
+        <p class="branch">Olivieri family</p>
       </div>
     </header>
     <div class="obit-body">
@@ -170,6 +185,7 @@ mary = """<article class="obit">
         <h1>Mary Louise Olivieri</h1>
         <p class="obit-maiden">n&eacute;e Morelli</p>
         <p class="obit-dates">March 18, 1934 &ndash; March 21, 2025</p>
+        <p class="branch">Olivieri family</p>
       </div>
     </header>
     <div class="obit-body">
@@ -202,6 +218,7 @@ vinnie = """<article class="obit">
       <div>
         <h1>Vincent James &ldquo;Vinnie&rdquo; Olivieri</h1>
         <p class="obit-dates">December 28, 1956 &ndash; May 21, 2025</p>
+        <p class="branch">Olivieri family</p>
       </div>
     </header>
     <div class="obit-body">
@@ -219,6 +236,45 @@ vinnie = """<article class="obit">
 
 (OUT / 'memoriam' / 'vinnie-olivieri').mkdir(parents=True, exist_ok=True)
 (OUT / 'memoriam' / 'vinnie-olivieri' / 'index.html').write_text(page('Vincent James \u201cVinnie\u201d Olivieri (1956\u20132025) \u2013 The Olivieri Family', 'Remembering Vincent James \u201cVinnie\u201d Olivieri of Brooklyn, New York, 1956\u20132025.', vinnie, 'memoriam', '/memoriam/vinnie-olivieri/'))
+thomas = """<article class="obit">
+  <div class="wrap narrow">
+    <p class="crumb"><a href="/memoriam/">&larr; In Memoriam</a></p>
+    <header class="obit-head">
+      <img class="obit-photo" src="/assets/thomas-sepe.webp" alt="Thomas &ldquo;Tom&rdquo; Sepe in his Navy officer&rsquo;s uniform" width="240" height="240" style="object-position: center 38%">
+      <div>
+        <h1>Thomas Francis &ldquo;Tom&rdquo; Sepe</h1>
+        <p class="obit-dates">August 18, 1930 &ndash; April 29, 2024</p>
+        <p class="branch">Sepe family</p>
+      </div>
+    </header>
+    <div class="obit-body">
+      <p>Tom Sepe was born on Long Island, New York, on August 18, 1930. He grew up loving the sea and sports: he fished offshore, worked summers as a lifeguard at Jones Beach, and made regular trips to see relatives in Coney Island. He went on to study art at Buffalo State Teachers College.</p>
+
+      <h2>Navy service</h2>
+      <p>Tom served in the U.S. Navy, rising to the rank of lieutenant. He was a hard-hat deep-sea diver and served on minesweeping duty during the Korean War.</p>
+
+      <h2>Family and work</h2>
+      <p>He married Dorothy &ldquo;Dot&rdquo; Seymour, and they shared 65 years together. Tom began his career at the insurance company MONY, and in 1960 he and Dot moved to St. Louis with their four young sons; three more boys followed. He later sold property at Lake Perry in Perryville, Missouri, and eventually retired from Clayton Brokerage.</p>
+
+      <h2>Community and faith</h2>
+      <p>Tom was a fixture of the Webster Groves community. He volunteered with the Cub Scouts and Boy Scouts, belonged to the Order of the Arrow, served as PTA president at Edgar Road School, and sat on several local planning committees. He was a long-time parishioner of Annunciation Church.</p>
+
+      <h2>The artist and the wit</h2>
+      <p>Art stayed with him all his life. He was known for his quick &ldquo;five-minute sketches,&rdquo; showed his work at local art events and now and then took home a prize. He even had business cards printed that named him a creative genius. He had a quick wit and a joke for anyone who would listen. He loved dogs, had no use for cats, and for a short time owned a very large donkey named Poncho.</p>
+
+      <h2>Family</h2>
+      <p>Tom was preceded in death by his wife, Dot, and his eldest son, Michael (Patty). He is survived by his sons Jim (Teri), Scot (Jean), Peter (Holly), Jayson (Karen), Kelly (Kim) and Paul (Susan); 23 grandchildren and step-grandchildren; and 25 great-grandchildren.</p>
+
+      <h2>Services</h2>
+      <p>Tom died on April 29, 2024, at the age of 93. Visitation was held May 9, 2024, at Kutis Affton Chapel, and his funeral Mass was celebrated the next day at Annunciation Catholic Church. He was laid to rest at Jefferson Barracks National Cemetery. The family asked that memorial gifts be made to the Alzheimer&rsquo;s Association.</p>
+
+      <p class="note">This remembrance was written for our family site from his obituary. The original obituary was published by <a href="https://kutisfuneralhomes.com/sepe-thomas-francis-tom/">Kutis Funeral Homes</a>.</p>
+    </div>
+  </div>
+</article>"""
+
+(OUT / 'memoriam' / 'thomas-sepe').mkdir(parents=True, exist_ok=True)
+(OUT / 'memoriam' / 'thomas-sepe' / 'index.html').write_text(page('Thomas Francis \u201cTom\u201d Sepe (1930\u20132024) \u2013 The Olivieri Family', 'Remembering Thomas Francis \u201cTom\u201d Sepe, 1930\u20132024: Navy diver, artist and father of seven.', thomas, 'memoriam', '/memoriam/thomas-sepe/'))
 (OUT / 'index.html').write_text(page('The Olivieri Family', 'A gathering place for the Olivieri family: remembering those we have lost and sharing family news.', home, 'home', '/'))
 (OUT / 'memoriam' / 'index.html').write_text(page('In Memoriam \u2013 The Olivieri Family', 'Remembering members of the Olivieri family.', memoriam, 'memoriam', '/memoriam/'))
 (OUT / 'memoriam' / 'vincent-olivieri' / 'index.html').write_text(page('Vincent J. \u201cJimmy\u201d Olivieri (1932\u20132017) \u2013 The Olivieri Family', 'Remembering Vincent J. \u201cJimmy\u201d Olivieri of Brooklyn, New York, 1932\u20132017.', vincent, 'memoriam', '/memoriam/vincent-olivieri/'))

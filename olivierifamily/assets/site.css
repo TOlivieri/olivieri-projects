@@ -107,3 +107,7 @@ h2 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 70
 .monogram { width: 100%; aspect-ratio: 4 / 3; border-radius: 4px; background: var(--blue); color: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', Georgia, serif; font-size: 64px; font-weight: 700; letter-spacing: 0.04em; }
 .monogram-photo { display: flex; align-items: center; justify-content: center; background: var(--blue); color: var(--yellow); font-family: 'Playfair Display', Georgia, serif; font-size: 72px; font-weight: 700; }
 .obit-maiden { margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 20px; color: var(--muted); }
+
+/* Family branch label */
+.branch { margin: 0; display: inline-block; align-self: flex-start; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); background: var(--sky); border-radius: 999px; padding: 3px 12px; }
+.obit-head .branch { margin-top: 10px; }
